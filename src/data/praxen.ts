@@ -69,6 +69,7 @@ export function zeitenLesbar(s: string): string[] {
     t.trim()
       .replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH)\b/g, (x) => tag[x])
       .replace(/\boff\b|\bclosed\b/g, "geschlossen")
-      .replace(/-/g, "–"),
+      .replace(/-/g, "–")
+      .replace(/^"(.*)"$/, "$1").replace(/"/g, ""),  // OSM-Kommentare stehen in Anführungszeichen
   ).filter(Boolean);
 }

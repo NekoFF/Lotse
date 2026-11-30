@@ -271,6 +271,8 @@ export default function App() {
     if (raum && raumFinden(SCHULE, raum)) { setText(""); setInnen({ raum }); return; }
     let a = verstehe(t);
     if (a.typ === "notfall") { setNotfall({ stufe: a.stufe, text: t }); return; }
+    // „Treffpunkt“, „wo treffen wir uns“ → Werkzeug Treffpunkt öffnen (Startadressen trägt man dort ein)
+    if (/\btreffpunkt\b|\bwo\s+(?:treffen|trifft)\b|\bin\s+der\s+mitte\s+treffen\b/i.test(t)) { setText(""); gehe({ art: "treffpunkt" }); return; }
     // Chat offen, Gesprächs-/Fragesatz oder genauer Wunsch (Küche, „nahe …“, „jetzt offen“) → Chat mit Ergebnisliste
     const w = wunschAus(t);
     if (chat.length > 0 || istGespraech(t) || (istWunsch(w, a.typ === "kategorie" || (a.typ === "termin" && verstehe(ohneZeit(t.replace(/termin/gi, " "))).typ === "kategorie")) && a.typ !== "anliegen" && a.typ !== "fach")) return chatSenden(t, nr);
@@ -296,10 +298,12 @@ export default function App() {
     merke(t);
     const r = await ortSuchen(t, nahe).catch((e) => { zeige(fehlerText(e)); return null; });
     if (r === null || nr !== anfrage.current) return;
-    if (r.length) liste(t, async () => r);
+    // genau ein Treffer: gleich die Ortskarte öffnen (wie in Karten-Apps)
+    if (r.length === 1) oeffneOrt(r[0], true);
+    else if (r.length) liste(t, async () => r);
     else void chatSenden(t, nr, true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fachSuche, kategorieSuche, liste, ki.art, nahe, zeige, merke, chat.length]);
+  }, [fachSuche, kategorieSuche, liste, ki.art, nahe, zeige, merke, chat.length, gehe]);
 
   const fertig = () => { setFokus(false); (document.activeElement as HTMLElement | null)?.blur(); };
   /** Kreuz in der Ablage: alles schließen, zurück zur Ruhe-Ansicht */
@@ -534,7 +538,7 @@ export default function App() {
   return (
     <div className={`app ${desktop ? "pc" : "tel"}${notfall ? " im-notfall" : ""}`}>
       {einwilligungFrage && <Einwilligung onNein={() => setEinwilligungFrage(null)} onJa={() => { einwilligen(); const f = einwilligungFrage; setEinwilligungFrage(null); f(); }} />}
-      {innen && <Innenansicht gebaeude={SCHULE} raum={innen.raum} onZu={() => setInnen(null)} on3D={(ebene, zone) => { setInnen(null); setInnen3d({ ebene, zone }); }} />}
+      {innen && <Innenansicht gebaeude={SCHULE} raum={innen.raum} onZu={() => setInnen(null)} on3D={(ebene, zone) => { setInnen(null); setInnen3d({ ebene, zone }); if (!desktop) setStufe("klein"); }} />}
       {innen3d && <Innen3D gebaeude={SCHULE} ebene={innen3d.ebene} zone={innen3d.zone} aussen={!!innen3d.aussen}
         onAussen={(aussen) => setInnen3d((v) => (v ? { ...v, aussen } : v))}
         onEbene={(ebene) => setInnen3d({ ebene, zone: null })} onPlan={() => { setInnen3d(null); setInnen({}); }} onZu={() => setInnen3d(null)} />}

@@ -200,7 +200,8 @@ export function LotseMap({ theme, start, pins, route, rahmen, rahmenSchluessel, 
     if (innenAn && i) {
       vorInnen.current = { center: m.getCenter(), zoom: m.getZoom() };
       m.touchZoomRotate.enableRotation();
-      m.easeTo({ center: i.mitte, zoom: 18.4, pitch: 58, bearing: i.peilung, duration: 900 });
+      // schmale Handys: etwas weiter weg, damit das ganze Gebäude ins Bild passt
+      m.easeTo({ center: i.mitte, zoom: m.getContainer().clientWidth < 600 ? 17.6 : 18.4, pitch: 58, bearing: i.peilung, duration: 900 });
     } else if (vorInnen.current) {
       m.touchZoomRotate.disableRotation();
       m.easeTo({ ...vorInnen.current, pitch: dreiDRef.current ? 50 : 0, bearing: 0, duration: 700 });

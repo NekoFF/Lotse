@@ -297,6 +297,10 @@ h1, h2, p { margin: 0; }
 .zoom span { height: 1px; background: var(--linie); }
 
 .maplibregl-ctrl-attrib { font-size: 10px; }
+@media (prefers-color-scheme: dark) {
+  .maplibregl-ctrl-attrib.maplibregl-compact-show, .maplibregl-ctrl-attrib.maplibregl-compact { background: rgba(28, 28, 30, 0.88); color: #d1d1d6; }
+  .maplibregl-ctrl-attrib a { color: #d1d1d6; }
+}
 .app.tel .maplibregl-ctrl-bottom-right { top: calc(70px + env(safe-area-inset-top, 0px)); bottom: auto; }
 
 /* ---------- Hinweis-Toast ---------- */
