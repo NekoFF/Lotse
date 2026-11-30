@@ -18,9 +18,9 @@ export function RechtlichesInhalt({ onZurueck, onZu }: { onZurueck?: () => void;
       <ul className="liste-punkte">
         <li><b>Kein Konto, keine Cookies, kein Tracking.</b> Lotse speichert nichts auf eigenen Servern.</li>
         <li><b>Beschreibungen von Beschwerden</b> bleiben auf deinem Gerät. Lotse schickt nur die Fachrichtung (z. B. „Zahnarzt“) und den Kartenausschnitt an die Ortssuche – daraus kann man auf ein Gesundheitsthema schließen, deshalb fragt Lotse vorher.</li>
-        <li><b>Im Browser gespeichert</b> (nur auf diesem Gerät): Termine, gespeicherte Orte, letzte Suchen, deine Einwilligung, ein Zähler der Fahrplananfragen (nur die Anzahl), das KI-Modell (falls geladen) und der Startpunkt (bis der Tab geschlossen wird). Löschen: „Alle meine Daten löschen“.</li>
+        <li><b>Im Browser gespeichert</b> (nur auf diesem Gerät): Termine, gespeicherte Orte, letzte Suchen, deine Einwilligung, ein Zähler der Fahrplananfragen (nur die Anzahl), das KI-Modell (falls geladen), zuletzt geladene Kartenbilder sowie Anfragen und Antworten der Dienste (darin Suchbegriffe, Adressen, Start und Ziel, gerundeter Standort; damit Lotse auch bei schwachem Netz funktioniert) und der Startpunkt (bis der Tab geschlossen wird). Löschen: „Alle meine Daten löschen“.</li>
         <li><b>Standort</b> wird nur genutzt, wenn du „Mein Standort“ antippst und es erlaubst; er wird gerundet an die Wegberechnung geschickt.</li>
-        <li><b>Speicherdauer:</b> im Browser gespeicherte Daten, bis du sie löschst; der Startpunkt, bis der Tab geschlossen wird. Die angefragten Dienste speichern Verbindungsdaten in ihren Server-Protokollen nach ihren eigenen Datenschutzerklärungen. Zwischengespeicherte Kartenbilder und Antworten im Browser-Cache sowie eine erteilte Erlaubnis für Mitteilungen löschst du in den Einstellungen deines Browsers.</li>
+        <li><b>Speicherdauer:</b> im Browser gespeicherte Daten, bis du sie löschst; Kartenbilder höchstens 14 Tage, Anfragen und Antworten der Dienste höchstens 1 Tag (danach nicht mehr genutzt und beim nächsten Öffnen von Lotse entfernt); der Startpunkt, bis der Tab geschlossen wird. Die angefragten Dienste speichern Verbindungsdaten in ihren Server-Protokollen nach ihren eigenen Datenschutzerklärungen. Kartenbilder und Antworten löschst du mit „Alle meine Daten löschen“; den allgemeinen Browser-Cache und eine erteilte Erlaubnis für Mitteilungen in den Einstellungen deines Browsers. Wer dasselbe Gerät und Browserprofil nutzt, kann diese Daten einsehen.</li>
       </ul>
 
       <h3 className="abschnitt">Wer sieht was</h3>
@@ -38,7 +38,7 @@ export function RechtlichesInhalt({ onZurueck, onZu }: { onZurueck?: () => void;
       <p className="fein">
         Abruf der Dienste: Art. 6 Abs. 1 lit. f DSGVO (die von dir angefragte Funktion bereitstellen). Suche nach Praxen anhand einer Beschwerde: deine Einwilligung,
         Art. 9 Abs. 2 lit. a DSGVO – jederzeit widerrufbar unter Daten &amp; Quellen → „Einwilligung widerrufen“. Speichern im Browser: § 25 Abs. 2 Nr. 2 TDDDG
-        (von dir ausdrücklich gewünschte Funktion, z. B. Termin merken), daher ohne gesonderte Einwilligung.
+        (von dir ausdrücklich gewünschte Funktion, z. B. Termin merken; Zwischenspeicher für Karte und Antworten, damit angefragte Inhalte auch bei schwachem Netz angezeigt werden), daher ohne gesonderte Einwilligung.
       </p>
       <p className="fein">
         Übermittlung in Drittländer: Vereinigtes Königreich (Nominatim) – Angemessenheitsbeschluss der EU-Kommission. USA (GitHub, Wikimedia, Hugging Face) –

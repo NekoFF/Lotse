@@ -269,7 +269,7 @@ export function InfoInhalt({ onZurueck, onZu, onRecht, onLoeschen, onWiderruf }:
       <ul className="liste-punkte">
         <li><b>Deine Beschreibung</b> bleibt auf dem Gerät. Lotse ordnet sie nur einer Fachrichtung zu und stellt keine Diagnose.</li>
         <li><b>Suche und Orte</b>: Nominatim (OpenStreetMap). <b>Wege</b>: FOSSGIS-Routingserver. <b>Bus & Bahn</b>: Transitous. <b>Karte</b>: OpenFreeMap. Diese Dienste sehen deine IP-Adresse und den gesuchten Ort bzw. Start und Ziel. Bei Bus-&-Bahn-Terminen fragt Lotse etwa alle 5 Minuten nach Verspätungen, nur in den 3 Stunden vor dem Losgehen und nur, solange die App sichtbar offen ist.</li>
-        <li><b>Treffpunkt</b>: die Startadressen der Mitreisenden gehen nur an diese Dienste und werden nicht gespeichert.</li>
+        <li><b>Treffpunkt</b>: die Startadressen der Mitreisenden gehen nur an diese Dienste; Lotse speichert sie nicht dauerhaft (Anfragen höchstens 1 Tag im Zwischenspeicher dieses Browsers).</li>
         <li><b>Doctolib, Telefon und E-Mail</b> sind nur Links. Lotse liest keine fremden Seiten aus und schickt nichts in deinem Namen.</li>
         <li><b>KI</b> (wenn eingeschaltet) läuft im Browser. Nur das Modell wird einmal von Hugging Face geladen.</li>
         <li><b>Fotos</b> nur aus Wikimedia Commons, wenn ein Ort in OpenStreetMap damit verknüpft ist – immer mit Urheber und Lizenz.</li>
