@@ -50,7 +50,7 @@ const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 const sbKopf = { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json" };
 let feedbackAktiv = false;
 const INFO_LOKAL = "Freiwillig. Bewertung und Kommentar werden nur auf dem Vorführrechner gespeichert (ohne IP-Adresse); hier erscheinen nur die Gesamtzahlen. Keine Namen oder Gesundheitsdaten eintragen.";
-const INFO_OEFFENTLICH = "Freiwillig und ohne Anmeldung. Bewertung, Kommentar und Zeitpunkt werden bei Supabase (Server in Frankfurt) gespeichert – ohne Namen und ohne IP-Adresse in der Datenbank. Kommentare liest nur das Projektteam; hier erscheinen nur die Gesamtzahlen. Keine Namen oder Gesundheitsdaten eintragen. Mehr unter „Impressum & Datenschutz“.";
+const INFO_OEFFENTLICH = "Freiwillig und ohne Anmeldung. Bewertung, Kommentar und Zeitpunkt werden bei Supabase (Server in Frankfurt) gespeichert – ohne Namen und ohne IP-Adresse in der Datenbank. Kommentare liest nur das Projektteam; hier erscheinen nur die Gesamtzahlen. Keine Namen oder Gesundheitsdaten eintragen. Mehr unter „Kontakt & Datenschutz“.";
 function feedbackAn(info) {
   feedbackAktiv = true;
   submit.textContent = "Feedback abgeben";

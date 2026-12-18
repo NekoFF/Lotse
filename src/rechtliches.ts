@@ -5,9 +5,9 @@
  * Hinweis: Diese Texte sind eine sorgfältige Vorlage für ein Schulprojekt, keine Rechtsberatung.
  */
 export const ANBIETER = {
-  name: "BITTE EINTRAGEN (Vor- und Nachname)",
-  anschrift: "BITTE EINTRAGEN (Straße Nr., PLZ Ort)",
-  email: "BITTE EINTRAGEN (Kontakt-E-Mail)",
+  name: "Projektteam Lotse (Dima, Fateme, Michal, Abdi)",
+  anschrift: "Werner-von-Siemens-Schule Wetzlar, Bildungsgang ITA (Schulprojekt)",
+  email: "über github.com/NekoFF/Lotse/issues",
   rahmen: "Schulprojekt an der Werner-von-Siemens-Schule Wetzlar, nicht kommerziell",
 };
 

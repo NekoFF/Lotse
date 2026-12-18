@@ -283,7 +283,7 @@ export function InfoInhalt({ onZurueck, onZu, onRecht, onLoeschen, onWiderruf }:
         {" "}<a href={DIENSTE.osmFehlerMelden} target="_blank" rel="noopener noreferrer">Kartenfehler melden</a> · Schulprojekt der Werner-von-Siemens-Schule Wetzlar.
       </p>
       <div className="werkzeuge">
-        {onRecht && <button type="button" className="werkzeug-knopf" onClick={onRecht}><Info size={17} /><span>Impressum & Datenschutz</span></button>}
+        {onRecht && <button type="button" className="werkzeug-knopf" onClick={onRecht}><Info size={17} /><span>Kontakt & Datenschutz</span></button>}
         {onWiderruf && <button type="button" className="werkzeug-knopf" onClick={onWiderruf}><Zurueck size={17} /><span>Einwilligung widerrufen</span></button>}
         {onLoeschen && <button type="button" className="werkzeug-knopf gefahr" onClick={onLoeschen}><Schliessen size={17} /><span>Alle meine Daten löschen</span></button>}
       </div>

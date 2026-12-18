@@ -5,16 +5,16 @@ import { Kopf } from "./Inhalte";
 export function RechtlichesInhalt({ onZurueck, onZu }: { onZurueck?: () => void; onZu: () => void }) {
   return (
     <div className="inhalt info-seite recht">
-      <Kopf titel="Impressum & Datenschutz" onZurueck={onZurueck} onZu={onZu} />
+      <Kopf titel="Kontakt & Datenschutz" onZurueck={onZurueck} onZu={onZu} />
       {!RECHT_VOLLSTAENDIG && <p className="hinweis">Vorschau: Die Angaben zum Anbieter fehlen noch. So darf Lotse nicht veröffentlicht werden.</p>}
 
-      <h3 className="abschnitt">Impressum</h3>
-      <p className="fein">Angaben gemäß § 5 DDG und § 18 Abs. 1 MStV</p>
-      <p>{ANBIETER.name}<br />{ANBIETER.anschrift}<br />E-Mail: {ANBIETER.email}</p>
+      <h3 className="abschnitt">Anbieter &amp; Kontakt</h3>
+      <p className="fein">Nicht kommerzielles Schulprojekt (Prototyp), nur für die Präsentation vorübergehend online.</p>
+      <p>{ANBIETER.name}<br />{ANBIETER.anschrift}<br />Kontakt: {ANBIETER.email}</p>
       <p className="fein">{ANBIETER.rahmen}.</p>
 
       <h3 className="abschnitt">Datenschutz in Kürze</h3>
-      <p className="fein">Verantwortlich: siehe Impressum.</p>
+      <p className="fein">Verantwortlich: siehe Anbieter &amp; Kontakt.</p>
       <ul className="liste-punkte">
         <li><b>Kein Konto, keine Cookies, kein Tracking.</b> Lotse speichert nichts auf eigenen Servern.</li>
         <li><b>Beschreibungen von Beschwerden</b> bleiben auf deinem Gerät. Lotse schickt nur die Fachrichtung (z. B. „Zahnarzt“) und den Kartenausschnitt an die Ortssuche – daraus kann man auf ein Gesundheitsthema schließen, deshalb fragt Lotse vorher.</li>
