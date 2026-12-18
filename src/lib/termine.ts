@@ -1,3 +1,4 @@
+import { DEMO_DAUER, DEMO_START, DEMO_ZIEL } from "./demoWeg";
 import type { Modus, Start } from "../data/praxen";
 import { verbindungen } from "../services/oepnv";
 import { routeLaden, type Ort } from "../services/orte";
@@ -29,9 +30,13 @@ export interface Termin {
   /** Hinweis aus der Echtzeit, z. B. „RE99 +19 Min“ */
   hinweis: string | null;
   geprueft: string | null;
+  erinnerungTage?: number;
+  notiz?: string;
+  demo?: boolean;
 }
 
 export const ART_NAME: Record<TerminArt, string> = { arzt: "Arzttermin", treffen: "Treffen", erinnerung: "Erinnerung" };
+export const VORLAUF = [1, 2, 3] as const;
 export const PUFFER = [{ min: 5, name: "Knapp" }, { min: 10, name: "Normal" }, { min: 20, name: "Entspannt" }];
 /** für ältere Stellen im Code */
 export const PUFFER_MIN = 10;
@@ -75,7 +80,7 @@ export function loescheTermin(id: string): Termin[] {
 
 /** Losgehzeit = Termin − Puffer − echte Wegzeit */
 export function losgehzeit(zeit: Date, wegSekunden: number, puffer = PUFFER_MIN): Date {
-  return new Date(zeit.getTime() - (puffer * 60 + Math.round(wegSekunden / 60) * 60) * 1000);
+  return new Date(zeit.getTime() - (puffer * 60 + Math.ceil(wegSekunden / 60) * 60) * 1000);
 }
 
 export interface Planung { los: Date | null; dauerS: number | null; weg: string | null; hinweis: string | null }
@@ -97,22 +102,41 @@ export async function plane(ort: Ort, start: Start, zeit: Date, verkehr: Verkehr
 }
 
 const ics = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-const esc = (s: string) => s.replace(/[\\;,]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
+const esc = (s: string) => s.replace(/[\\;,]/g, (c) => "\\" + c).replace(/\r\n|\r|\n/g, "\\n");
+const encoder = new TextEncoder();
+function falteKalenderZeile(zeile: string): string {
+  let text = "", laenge = 0;
+  for (const zeichen of zeile) {
+    const bytes = encoder.encode(zeichen).length;
+    if (laenge + bytes > 75) {
+      text += "\r\n ";
+      laenge = 1;
+    }
+    text += zeichen;
+    laenge += bytes;
+  }
+  return text;
+}
 const uhr = (d: Date) => d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 
 /** Kalenderdatei mit Erinnerung zur Losgehzeit (oder 1 Stunde vorher, wenn kein Weg berechnet ist) */
 export function kalenderDatei(t: Termin): string {
   const zeit = new Date(t.zeit);
   const los = t.los ? new Date(t.los) : null;
-  const erinnerung = los ?? new Date(zeit.getTime() - 3600_000);
+  const erinnerung = los ?? new Date(zeit.getTime() - (t.art === "erinnerung" ? 0 : 3600_000));
+  const alarm = (wann: Date, text: string) => [
+    "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${esc(t.demo ? `[Demo] ${text}` : text)}`,
+    `TRIGGER;VALUE=DATE-TIME:${ics(wann)}`, "END:VALARM",
+  ];
   return [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Lotse//Schulprojekt//DE", "BEGIN:VEVENT",
     `UID:${t.id}@lotse`, `DTSTAMP:${ics(new Date())}`, `DTSTART:${ics(zeit)}`, `DTEND:${ics(new Date(zeit.getTime() + 30 * 60000))}`,
-    `SUMMARY:${esc(t.titel)}`, `LOCATION:${esc(t.ort?.adresse ?? t.ort?.name ?? "")}`,
+    `SUMMARY:${esc(t.demo ? `[Demo] ${t.titel}` : t.titel)}`, `LOCATION:${esc(t.ort?.adresse ?? t.ort?.name ?? "")}`,
     `DESCRIPTION:${esc(los ? `Losgehen um ${uhr(los)}${t.weg ? ` (${t.weg})` : ""}. Geplant mit Lotse.` : "Geplant mit Lotse.")}`,
-    "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${esc(los ? `Jetzt losgehen: ${t.titel}` : `In einer Stunde: ${t.titel}`)}`,
-    `TRIGGER;VALUE=DATE-TIME:${ics(erinnerung)}`, "END:VALARM", "END:VEVENT", "END:VCALENDAR", "",
-  ].join("\r\n");
+    ...alarm(erinnerung, los ? `Jetzt losgehen: ${t.titel}` : t.titel),
+    ...(t.erinnerungTage ? alarm(vorlaufDatum(t), `Vorbereitung: ${t.titel}`) : []),
+    "END:VEVENT", "END:VCALENDAR", "",
+  ].map(falteKalenderZeile).join("\r\n");
 }
 
 export function kalenderLaden(t: Termin) {
@@ -123,18 +147,59 @@ export function kalenderLaden(t: Termin) {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
-/** Erinnerung, solange die App offen ist (Benachrichtigung, falls erlaubt). Gibt eine Aufräumfunktion zurück. */
+function vorlaufDatum(t: Termin): Date {
+  const d = new Date(t.zeit);
+  d.setDate(d.getDate() - (t.erinnerungTage ?? 0));
+  return d;
+}
+
+/** Benachrichtigungen gelten nur, solange Lotse im Browser geöffnet ist. */
 export function erinnerungenPlanen(l: Termin[], melden: (text: string) => void): () => void {
-  const timer: number[] = [];
-  for (const t of l) {
-    const wann = t.los ? new Date(t.los) : new Date(new Date(t.zeit).getTime() - (t.art === "erinnerung" ? 0 : 3600_000));
+  const timer = new Set<number>();
+  function planen(wann: Date, text: string) {
     const ms = wann.getTime() - Date.now();
-    if (ms <= 0 || ms > 24 * 3600_000) continue;
-    const text = t.los ? `Jetzt losgehen: ${t.titel}` : t.art === "erinnerung" ? `Erinnerung: ${t.titel}` : `In einer Stunde: ${t.titel}`;
-    timer.push(window.setTimeout(() => {
+    if (ms <= 0 || !Number.isFinite(ms)) return;
+    const intervall = Math.min(ms, 2_147_483_647);
+    const id = window.setTimeout(() => {
+      timer.delete(id);
+      if (intervall < ms && wann.getTime() > Date.now()) {
+        planen(wann, text);
+        return;
+      }
       melden(text);
-      try { if ("Notification" in window && Notification.permission === "granted") new Notification("Lotse", { body: text }); } catch { /* egal */ }
-    }, ms));
+      try {
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification("Lotse", { body: text });
+        }
+      } catch { /* Auf Mobilgeräten ist die Benachrichtigungs-API nicht überall verfügbar. */ }
+    }, intervall);
+    timer.add(id);
   }
-  return () => timer.forEach((x) => window.clearTimeout(x));
+  for (const t of l) {
+    if (t.demo) continue;
+    const wann = t.los ? new Date(t.los) : new Date(new Date(t.zeit).getTime() - (t.art === "erinnerung" ? 0 : 3600_000));
+    planen(wann, t.los ? `Jetzt losgehen: ${t.titel}` : t.art === "erinnerung" ? `Erinnerung: ${t.titel}` : `In einer Stunde: ${t.titel}`);
+    if (t.erinnerungTage) planen(vorlaufDatum(t), `Vorbereitung: ${t.titel}`);
+  }
+  return () => timer.forEach((id) => window.clearTimeout(id));
+}
+
+export function demoTermine(): Termin[] {
+  const beispiele = [
+    { art: "arzt", titel: "Zahnarzttermin", tag: 2, stunde: 10, notiz: "Versichertenkarte einpacken. Hinweise der Praxis prüfen." },
+    { art: "treffen", titel: "Treffen am Domplatz", tag: 1, stunde: 10, notiz: "Alex um 10 Uhr am Domplatz treffen." },
+    { art: "erinnerung", titel: "Unterlagen mitbringen", tag: 3, stunde: 9, notiz: "Mappe und Ausdruck vorbereiten." },
+  ] as const;
+  return beispiele.map(({ art, titel, tag, stunde, notiz }) => {
+    const d = new Date();
+    d.setDate(d.getDate() + tag);
+    d.setHours(stunde, 0, 0, 0);
+    const mitWeg = art === "treffen";
+    return {
+      id: `demo-${art}`, art, titel, zeit: d.toISOString(), notiz, demo: true, erinnerungTage: 1,
+      ort: mitWeg ? DEMO_ZIEL : null, start: mitWeg ? DEMO_START : null, verkehr: mitWeg ? "fuss" : null, puffer: 10,
+      los: mitWeg ? losgehzeit(d, DEMO_DAUER).toISOString() : null, dauerS: mitWeg ? DEMO_DAUER : null,
+      weg: mitWeg ? "Beispielroute · zu Fuß" : null, hinweis: null, geprueft: null,
+    };
+  });
 }

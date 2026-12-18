@@ -37,3 +37,28 @@ npm run build      # fertige App in dist/
 ## Stand
 
 Prototyp 0.1. Praxen und Fahrzeiten sind **Beispieldaten** und werden durch den geprüften Praxisdatensatz und echte Fahrzeiten ersetzt.
+
+## Abgabe – 11. Dezember 2026
+
+Der aktuelle Vorführstand beginnt mit **Meine Termine**. Beispieltermine sind optional
+und erkennbar gekennzeichnet. Der Beispielweg Bahnhof Wetzlar → Domplatz beruht auf
+einer gespeicherten FOSSGIS-Route. Eigene Wege bleiben von den Kartendiensten abhängig.
+
+Die Scroll-Präsentation liegt unter `praesentation/`. Das gebaute Abgabepaket stellt
+sie unter `/Lotse/` und den Vite-Build darunter unter `/Lotse/app/` bereit.
+`site/` enthält die öffentliche Projektseite. Für einen lokalen Nachbau:
+
+```sh
+npm ci
+npm run build
+mkdir -p abgabe/web/Lotse/app
+cp praesentation/{index.html,praesentation.css,praesentation.js,favicon.png} abgabe/web/Lotse/
+cp -R praesentation/bilder abgabe/web/Lotse/
+cp -R dist/. abgabe/web/Lotse/app/
+cp praesentation/Start-Lotse.py abgabe/
+python3 abgabe/Start-Lotse.py
+```
+
+`--lan` erlaubt Zugriff aus demselben Netz. Der Smartphone-Zugriff über lokales HTTP
+dient der Browser-Vorführung. Geräteinstallation und GPS setzen auf Mobilgeräten
+einen geeigneten sicheren Ursprung voraus. Der Abgabe-Build benötigt kein Konto.

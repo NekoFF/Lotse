@@ -69,6 +69,7 @@ const LIZENZ_URL = `${import.meta.env.BASE_URL}karte/LIZENZ.txt`;
 export function LotseMap({ theme, start, pins, route, rahmen, rahmenSchluessel, abstand, onPin, onPinHover, dreiD = false, onKarteTipp, onMitte, onLeer, gruppe, innen3d, onInnenTipp }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [bereit, setBereit] = useState(false);
+  const [fehlt, setFehlt] = useState(false);
   const map = useRef<MlMap | null>(null);
   const markers = useRef(new Map<string, { m: Marker; el: HTMLButtonElement }>());
   const routeRef = useRef(route);
@@ -88,24 +89,31 @@ export function LotseMap({ theme, start, pins, route, rahmen, rahmenSchluessel, 
   // Karte einmal anlegen
   useEffect(() => {
     if (!box.current) return;
-    const m = new maplibregl.Map({
-      container: box.current,
-      style: STIL[themeRef.current],
-      center: start ?? UEBERBLICK.center,
-      zoom: start ? 14.2 : UEBERBLICK.zoom,
-      // Bedingung von FOSSGIS: Link „Kartenfehler melden“; OSM-Quellenangabe kommt aus dem Kartenstil
-      // Kartenstil nach BSD/CC BY: Herkunft und Lizenzen verlinkt
-      attributionControl: {
-        compact: true,
-        customAttribution: [
-          '<a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">Kartenfehler melden</a>',
-          `<a href="${LIZENZ_URL}" target="_blank" rel="noopener noreferrer">Kartenstil: OpenMapTiles, CARTO (CC BY)</a>`,
-        ],
-      },
-      dragRotate: false,
-      pitchWithRotate: false,
-      touchPitch: false,
-    });
+    let m: MlMap;
+    try {
+      m = new maplibregl.Map({
+        container: box.current,
+        style: STIL[themeRef.current],
+        center: start ?? UEBERBLICK.center,
+        zoom: start ? 14.2 : UEBERBLICK.zoom,
+        // Bedingung von FOSSGIS: Link „Kartenfehler melden“; OSM-Quellenangabe kommt aus dem Kartenstil
+        // Kartenstil nach BSD/CC BY: Herkunft und Lizenzen verlinkt
+        attributionControl: {
+          compact: true,
+          customAttribution: [
+            '<a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">Kartenfehler melden</a>',
+            `<a href="${LIZENZ_URL}" target="_blank" rel="noopener noreferrer">Kartenstil: OpenMapTiles, CARTO (CC BY)</a>`,
+          ],
+        },
+        dragRotate: false,
+        pitchWithRotate: false,
+        touchPitch: false,
+      });
+    } catch {
+      setFehlt(true);
+      return;
+    }
+    const vorhandeneMarker = markers.current;
     m.touchZoomRotate.disableRotation();
     m.once("idle", () => setBereit(true));
     m.on("style.load", () => {
@@ -163,7 +171,7 @@ export function LotseMap({ theme, start, pins, route, rahmen, rahmenSchluessel, 
     return () => {
       window.removeEventListener("lotse:start", zumStart);
       window.removeEventListener("lotse:zoom", zoom);
-      m.remove(); map.current = null; markers.current.clear();
+      m.remove(); map.current = null; vorhandeneMarker.clear();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -332,7 +340,7 @@ export function LotseMap({ theme, start, pins, route, rahmen, rahmenSchluessel, 
   return (
     <>
       <div ref={box} className="karte" aria-label="Karte" />
-      {!bereit && <div className="karte-laedt" role="status"><span className="karte-laedt-punkt" />Karte lädt …</div>}
+      {!bereit && <div className="karte-laedt" role="status">{fehlt ? "Karte nicht verfügbar. Termine bleiben nutzbar." : <><span className="karte-laedt-punkt" />Karte lädt …</>}</div>}
     </>
   );
 }

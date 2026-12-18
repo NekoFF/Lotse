@@ -7,8 +7,10 @@ import { FACHRICHTUNGEN, type FachId } from "./data/fachrichtungen";
 import type { Notfallstufe } from "./data/notfall";
 import type { LngLat, Modus, Start } from "./data/praxen";
 import { kiChat, kiStarten, type KiStatus } from "./ki/assistent";
-import { erinnerungenPlanen, kalenderLaden, leseTermine, loescheTermin, speichereTermin, type Termin } from "./lib/termine";
+import { DEMO_DAUER, DEMO_DISTANZ, DEMO_LINIE, DEMO_START, DEMO_ZIEL } from "./lib/demoWeg";
+import { losgehzeit, demoTermine, erinnerungenPlanen, kalenderLaden, leseTermine, loescheTermin, speichereTermin, type Termin } from "./lib/termine";
 import { useTerminWaechter } from "./lib/waechter";
+import { Installieren } from "./blatt/Installieren";
 import { TerminForm, TermineListe } from "./blatt/Termine";
 import { TreffpunktInhalt } from "./blatt/Treffpunkt";
 import { FARBEN, wegeZum, type Person, type Vorschlag as TreffVorschlag } from "./lib/treffpunkt";
@@ -29,15 +31,16 @@ import { szene3D } from "./gebaeude/drei";
 import { karteNachPlan, MITTE as SCHULE_MITTE, PEILUNG_PLAN_OBEN } from "./gebaeude/karte";
 import { ChatVerlauf, type Nachricht } from "./blatt/Chat";
 import { Blatt, type Stufe } from "./blatt/Blatt";
-import { InfoInhalt, ListenInhalt, OrtInhalt, RouteInhalt, SchnellLeiste, VorschlagInhalt, type ListenStand, type Vorschlag } from "./blatt/Inhalte";
-import { Ki, Marke, Standort, Suche, Plus, Minus } from "./ui/icons";
+import { InfoInhalt, Kopf, ListenInhalt, OrtInhalt, RouteInhalt, SchnellLeiste, VorschlagInhalt, type ListenStand, type Vorschlag } from "./blatt/Inhalte";
+import { Kalender, Ki, Marke, Standort, Suche, Plus, Minus } from "./ui/icons";
 import "./blatt/blatt.css";
 
 type Ansicht =
   | { art: "start" }
   | { art: "liste"; l: ListenStand; neu: () => void }
   | { art: "ort"; ort: Ort; laden: boolean }
-  | { art: "route"; ort: Ort }
+  | { art: "route"; ort: Ort; start?: Start | null }
+  | { art: "demoweg" }
   | { art: "termin"; ort: Ort | null; zeit: Date | null; id?: string }
   | { art: "termine" }
   | { art: "treffpunkt" }
@@ -65,7 +68,9 @@ const leererOrt = (l: LngLat, name: string, art: string): Ort => ({ id: `punkt-$
 export default function App() {
   const desktop = useMedia("(min-width: 900px)");
   const dunkel = useMedia("(prefers-color-scheme: dark)");
-  const [verlauf, setVerlauf] = useState<Ansicht[]>([{ art: "start" }]);
+  const [verlauf, setVerlauf] = useState<Ansicht[]>(() =>
+    new URLSearchParams(location.search).get("view") === "termine"
+      ? [{ art: "start" }, { art: "termine" }] : [{ art: "start" }]);
   const [chat, setChat] = useState<Nachricht[]>([]);
   const ansicht = verlauf[verlauf.length - 1];
   const [text, setText] = useState("");
@@ -73,7 +78,7 @@ export default function App() {
   const [start, setStartRoh] = useState<Start | null>(leseStart);
   const [mitte, setMitte] = useState<LngLat>(WETZLAR);
   const [modus, setModus] = useState<Modus>("fuss");
-  const [stufe, setStufe] = useState<Stufe>("klein");
+  const [stufe, setStufe] = useState<Stufe>(() => ansicht.art === "termine" ? "gross" : "klein");
   const [groesse, setGroesse] = useState({ w: 0, h: 0 });
   const [termine, setTermine] = useState<Termin[]>(leseTermine);
   const [vorgemerkt, setVorgemerkt] = useState<Date | null>(null);
@@ -120,10 +125,25 @@ export default function App() {
   const setStart = useCallback((s: Start) => { setStartRoh(s); try { sessionStorage.setItem("lotse.start", JSON.stringify(s)); } catch { /* egal */ } }, []);
   const nahe = start?.lngLat ?? mitte;
 
+  useEffect(() => {
+    const aktualisiere = (event: StorageEvent) => {
+      if (event.storageArea === localStorage) setTermine(leseTermine());
+    };
+    addEventListener("storage", aktualisiere);
+    return () => removeEventListener("storage", aktualisiere);
+  }, []);
+
   // Erinnerungen ans Losgehen, solange Lotse offen ist
   useEffect(() => erinnerungenPlanen(termine, zeige), [termine, zeige]);
   // Wege der nächsten Termine regelmäßig neu prüfen (Echtzeit) und warnen, wenn man früher los muss
-  useTerminWaechter(termine, (t) => setTermine(speichereTermin(t)), zeige);
+  useTerminWaechter(termine, (t) => {
+    const aktuell = leseTermine().find((x) => x.id === t.id);
+    if (aktuell && aktuell.zeit === t.zeit && aktuell.verkehr === t.verkehr
+      && aktuell.puffer === t.puffer && aktuell.ort?.id === t.ort?.id
+      && aktuell.start?.lngLat.join() === t.start?.lngLat.join()) {
+      setTermine(speichereTermin({ ...aktuell, los: t.los, dauerS: t.dauerS, weg: t.weg, hinweis: t.hinweis, geprueft: t.geprueft }));
+    }
+  }, zeige);
 
   // Geteilter Link: #o=node-123 öffnet den Ort; wer ihn öffnet, plant seinen eigenen Weg
   useEffect(() => {
@@ -266,11 +286,11 @@ export default function App() {
     let t = eingabe.trim();
     if (t.length < 2) return;
     const nr = ++anfrage.current;
+    let a = verstehe(t);
+    if (a.typ === "notfall") { setNotfall({ stufe: a.stufe, text: t }); return; }
     // „Raum 152“, „wo ist R 247“ → Innenansicht der Schule auf der richtigen Etage
     const raum = t.match(/\b(?:raum|zimmer|r\.?)\s*(\d{2,3})\b/i)?.[1];
     if (raum && raumFinden(SCHULE, raum)) { setText(""); setInnen({ raum }); return; }
-    let a = verstehe(t);
-    if (a.typ === "notfall") { setNotfall({ stufe: a.stufe, text: t }); return; }
     // „Treffpunkt“, „wo treffen wir uns“ → Werkzeug Treffpunkt öffnen (Startadressen trägt man dort ein)
     if (/\btreffpunkt\b|\bwo\s+(?:treffen|trifft)\b|\bin\s+der\s+mitte\s+treffen\b/i.test(t)) { setText(""); gehe({ art: "treffpunkt" }); return; }
     // Chat offen, Gesprächs-/Fragesatz oder genauer Wunsch (Küche, „nahe …“, „jetzt offen“) → Chat mit Ergebnisliste
@@ -308,6 +328,11 @@ export default function App() {
   const fertig = () => { setFokus(false); (document.activeElement as HTMLElement | null)?.blur(); };
   /** Kreuz in der Ablage: alles schließen, zurück zur Ruhe-Ansicht */
   const schliessen = () => { fertig(); zurStart(); if (!desktop) setStufe("klein"); };
+  const kalenderOeffnen = () => {
+    fertig();
+    if (ansicht.art !== "termine") gehe({ art: "termine" });
+    if (!desktop) setStufe("gross");
+  };
   const waehle = (v: Vorschlag) => {
     fertig();
     if (v.art === "suchen") void absenden(v.text);
@@ -348,29 +373,35 @@ export default function App() {
 
   /* ---------- Start, Weg, Termin ---------- */
 
+  const setRouteStart = useCallback((s: Start) => {
+    setStart(s);
+    setVerlauf((v) => v.map((a, i) => i === v.length - 1 && a.art === "route" ? { ...a, start: s } : a));
+  }, [setStart]);
+
   const gps = useCallback(() => {
     zeige("Standort wird bestimmt …");
-    gpsStandort().then((s) => { setStart(s); zeige("Start: dein Standort"); }, (e) => zeige(fehlerText(e)));
-  }, [zeige, setStart]);
+    gpsStandort().then((s) => { setRouteStart(s); zeige("Start: dein Standort"); }, (e) => zeige(fehlerText(e)));
+  }, [zeige, setRouteStart]);
 
   const startAdresse = useCallback((t: string) => {
     ortSuchen(t, mitte).then((r) => {
       if (!r[0]) { zeige("Adresse nicht gefunden."); return; }
-      setStart({ lngLat: [Number(r[0].lngLat[0].toFixed(4)), Number(r[0].lngLat[1].toFixed(4))], name: r[0].adresse ?? r[0].name, quelle: "adresse" });
+      setRouteStart({ lngLat: [Number(r[0].lngLat[0].toFixed(4)), Number(r[0].lngLat[1].toFixed(4))], name: r[0].adresse ?? r[0].name, quelle: "adresse" });
     }, (e) => zeige(fehlerText(e)));
-  }, [mitte, zeige, setStart]);
+  }, [mitte, zeige, setRouteStart]);
 
   const zielOrt = ansicht.art === "ort" || ansicht.art === "route" || ansicht.art === "termin" ? ansicht.ort : null;
-  const weg = useRoute(start?.lngLat ?? null, zielOrt?.lngLat ?? null, modus, versuch);
+  const routeStart = ansicht.art === "route" ? ansicht.start ?? start : start;
+  const weg = useRoute(routeStart?.lngLat ?? null, zielOrt?.id === DEMO_ZIEL.id ? null : zielOrt?.lngLat ?? null, modus, versuch);
   // Im Routen-Blatt: Zeiten für alle Verkehrsmittel (gleiche Anfrage wie oben wird aus dem Speicher bedient)
   const routeZiel = ansicht.art === "route" ? ansicht.ort.lngLat : null;
-  const wegFuss = useRoute(start?.lngLat ?? null, routeZiel, "fuss", versuch);
-  const wegRad = useRoute(start?.lngLat ?? null, routeZiel, "rad", versuch);
-  const wegAuto = useRoute(start?.lngLat ?? null, routeZiel, "auto", versuch);
+  const wegFuss = useRoute(routeStart?.lngLat ?? null, routeZiel, "fuss", versuch);
+  const wegRad = useRoute(routeStart?.lngLat ?? null, routeZiel, "rad", versuch);
+  const wegAuto = useRoute(routeStart?.lngLat ?? null, routeZiel, "auto", versuch);
   const [routeWahl, setRouteWahl] = useState(0);
   const [oepnv, setOepnv] = useState(false);
   const [fahrtWahl, setFahrtWahl] = useState(0);
-  const fahrten = useFahrten(start?.lngLat ?? null, routeZiel, versuch);
+  const fahrten = useFahrten(routeStart?.lngLat ?? null, oepnv ? routeZiel : null, versuch);
   const gewaehlteRoute = weg.routen[routeWahl] ?? weg.route;
   const terminFuer = (o: Ort | null) => (o ? termine.find((t) => t.ort?.id === o.id) ?? null : null);
 
@@ -378,8 +409,9 @@ export default function App() {
     setTermine(speichereTermin(t));
     setVorgemerkt(null);
     try { if ("Notification" in window && Notification.permission === "default") void Notification.requestPermission(); } catch { /* egal */ }
-    zeige(t.los ? `Gemerkt. Lotse erinnert dich um ${new Date(t.los).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} ans Losgehen.` : "Termin gemerkt.");
-    zurueck();
+    zeige(t.demo ? "Beispieltermin gespeichert." : "Termin gemerkt.");
+    setVerlauf([{ art: "start" }, { art: "termine" }]);
+    if (!desktop) setStufe("gross");
   };
 
   const teilen = async (o: Ort) => {
@@ -410,7 +442,9 @@ export default function App() {
   }, [zielOrt, listenOrte, ansicht.art, treffErgebnis, treffWahl]);
 
   const fahrt = oepnv ? fahrten.fahrten[fahrtWahl] ?? null : null;
-  const routeLinie = useMemo(() => (ansicht.art === "route" && oepnv
+  const routeLinie = useMemo(() => (ansicht.art === "demoweg"
+    ? { linie: DEMO_LINIE, planb: null, modus: "fuss" as const }
+    : ansicht.art === "route" && oepnv
     ? (fahrt ? { linie: fahrt.abschnitte.flatMap((a) => a.line), planb: null, modus: "auto" as const, abschnitte: fahrt.abschnitte.map((a) => ({ line: a.line, art: a.art })) } : null)
     : ansicht.art === "route" && gewaehlteRoute
     ? { linie: gewaehlteRoute.line, planb: null, modus, alternativen: weg.routen.filter((x) => x !== gewaehlteRoute).map((x) => x.line) }
@@ -420,13 +454,13 @@ export default function App() {
       const punkte = [...personen.flatMap((p) => (p.start ? [p.start.lngLat] : [])), ...(gruppeWege ?? []).flatMap((g) => g.line), ...(treffErgebnis ?? []).map((v) => v.ort.lngLat)];
       if (punkte.length) return [punkte, `treff-${personen.map((p) => p.start?.lngLat.join()).join()}-${treffErgebnis?.length ?? 0}-${treffWahl}-${gruppeWege?.length ?? 0}`];
     }
-    if (routeLinie) return [[...routeLinie.linie, ...(routeLinie.alternativen ?? []).flat()], `route-${zielOrt?.id}-${oepnv ? `oepnv${fahrtWahl}` : modus}-${start?.lngLat.join()}`];
+    if (routeLinie) return [[...routeLinie.linie, ...(routeLinie.alternativen ?? []).flat()], `route-${zielOrt?.id}-${oepnv ? `oepnv${fahrtWahl}` : modus}-${routeStart?.lngLat.join()}`];
     if (zielOrt) return [[zielOrt.lngLat], `ort-${zielOrt.id}`];
     if (listenOrte.length) return [[ansicht.art !== "liste" && chatListe?.mitte ? chatListe.mitte : nahe, ...listenOrte.slice(0, 8).map((o) => o.lngLat)], `liste-${listenOrte.slice(0, 3).map((o) => o.id).join()}`];
     return start ? [[start.lngLat], `start-${start.lngLat.join()}`] : [[], "leer"];
     // nahe absichtlich nicht: die Karte soll beim Verschieben nicht zurückspringen
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [routeLinie, zielOrt, listenOrte, chatListe, start, modus, ansicht.art, personen, gruppeWege, treffErgebnis, treffWahl]);
+  }, [routeLinie, zielOrt, listenOrte, chatListe, start, modus, ansicht.art, personen, gruppeWege, treffErgebnis, treffWahl, routeStart]);
 
   const abstand: Abstand = desktop ? { top: 0, right: 70, bottom: 0, left: groesse.w + 16 } : { top: 0, right: 0, bottom: groesse.h, left: 0 };
 
@@ -457,6 +491,9 @@ export default function App() {
           <Ki size={17} />
         </button>
       </label>
+      <button type="button" className="kalender-tab" aria-label="Meine Termine" aria-pressed={ansicht.art === "termine" || ansicht.art === "termin"} onClick={kalenderOeffnen}>
+        <Kalender size={19} /><span>Termine</span>
+      </button>
     </form>
   );
 
@@ -475,7 +512,7 @@ export default function App() {
             <VorschlagInhalt text={text} zuletzt={zuletzt} termine={termine} gespeichert={gespeichert} ki={ki} onWahl={waehle}
               onInfo={() => { fertig(); gehe({ art: "info" }); }}
               onVerlaufLoeschen={() => { setZuletzt([]); try { localStorage.removeItem("lotse.zuletzt"); } catch { /* egal */ } }} onZu={schliessen}
-              onTermine={() => { fertig(); gehe({ art: "termine" }); }}
+              onTermine={kalenderOeffnen}
               onTreffpunkt={() => { fertig(); gehe({ art: "treffpunkt" }); }}
               onGebaeude={() => { fertig(); setInnen({}); }} />
           )}
@@ -494,18 +531,34 @@ export default function App() {
               onTeilen={() => void teilen(ansicht.ort)} />
           )}
           {!fokus && ansicht.art === "route" && (
-            <RouteInhalt o={ansicht.ort} start={start} modus={modus} setModus={setModus}
+            <RouteInhalt o={ansicht.ort} start={routeStart} modus={modus} setModus={setModus}
               oepnv={oepnv} setOepnv={setOepnv} fahrten={fahrten} fahrtWahl={fahrtWahl} setFahrtWahl={setFahrtWahl} wege={{ fuss: wegFuss, rad: wegRad, auto: wegAuto }}
               wahl={routeWahl} setWahl={setRouteWahl} termin={terminFuer(ansicht.ort)}
               onStartGps={gps} onStartAdresse={startAdresse} onZurueck={zurueck} onNeu={() => setVersuch((n) => n + 1)} onZu={schliessen} />
           )}
+          {!fokus && ansicht.art === "demoweg" && (() => {
+            const t = termine.find((eintrag) => eintrag.demo && eintrag.ort?.id === DEMO_ZIEL.id);
+            return <div className="inhalt route">
+              <Kopf titel="Zum Domplatz" unter="Beispielroute · Wetzlar" onZurueck={zurueck} onZu={schliessen} />
+              <p>Vom {DEMO_START.name} zum {DEMO_ZIEL.name}</p>
+              {t && <div className="los-box"><span>Los um <b className="mono">{losgehzeit(new Date(t.zeit), DEMO_DAUER, t.puffer).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</b> · {t.puffer} Min Puffer</span></div>}
+              <p>{Math.ceil(DEMO_DAUER / 60)} Min zu Fuß · {(DEMO_DISTANZ / 1000).toLocaleString("de-DE", { maximumFractionDigits: 1 })} km</p>
+              <p className="fein">Gespeicherte Route vom 10.12.2026 · <a href="https://routing.openstreetmap.de/about.html">FOSSGIS</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende</a>.</p>
+            </div>;
+          })()}
           {!fokus && ansicht.art === "termin" && (() => {
             const vorhanden = ansicht.id ? termine.find((t) => t.id === ansicht.id) ?? null : null;
             return (
               <TerminForm key={ansicht.id ?? ansicht.ort?.id ?? "neu"} vorhanden={vorhanden} ort={ansicht.ort} vorschlag={ansicht.zeit ?? morgenNeun()} start={start}
                 onStartGps={gps} onSpeichern={terminSpeichern} onZurueck={verlauf.length > 1 ? zurueck : undefined} onZu={schliessen}
                 onLoeschen={() => { if (vorhanden) setTermine(loescheTermin(vorhanden.id)); zurueck(); }}
-                onKalender={kalenderLaden} />
+                onKalender={kalenderLaden} onRoute={(o, planStart, verkehr) => {
+                  setOepnv(verkehr === "oepnv");
+                  if (verkehr !== "oepnv") setModus(verkehr);
+                  setRouteWahl(0);
+                  setFahrtWahl(0);
+                  gehe(vorhanden?.demo ? { art: "demoweg" } : { art: "route", ort: o, start: planStart });
+                }} />
             );
           })()}
           {!fokus && ansicht.art === "treffpunkt" && (
@@ -521,6 +574,8 @@ export default function App() {
           )}
           {!fokus && ansicht.art === "termine" && (
             <TermineListe termine={termine} onZu={schliessen}
+              onDemo={() => { let l = leseTermine(); for (const t of demoTermine()) if (!l.some((x) => x.id === t.id)) l = speichereTermin(t); setTermine(l); }}
+              onDemoLoeschen={() => { let l = leseTermine(); for (const t of l.filter((x) => x.demo)) l = loescheTermin(t.id); setTermine(l); }}
               onTermin={(t) => gehe({ art: "termin", ort: t.ort, zeit: null, id: t.id })}
               onNeu={() => gehe({ art: "termin", ort: null, zeit: null })} />
           )}
@@ -537,6 +592,7 @@ export default function App() {
 
   return (
     <div className={`app ${desktop ? "pc" : "tel"}${notfall ? " im-notfall" : ""}`}>
+      <Installieren />
       {einwilligungFrage && <Einwilligung onNein={() => setEinwilligungFrage(null)} onJa={() => { einwilligen(); const f = einwilligungFrage; setEinwilligungFrage(null); f(); }} />}
       {innen && <Innenansicht gebaeude={SCHULE} raum={innen.raum} onZu={() => setInnen(null)} on3D={(ebene, zone) => { setInnen(null); setInnen3d({ ebene, zone }); if (!desktop) setStufe("klein"); }} />}
       {innen3d && <Innen3D gebaeude={SCHULE} ebene={innen3d.ebene} zone={innen3d.zone} aussen={!!innen3d.aussen}

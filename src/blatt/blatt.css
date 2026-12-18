@@ -301,3 +301,25 @@
 .einwilligung-schleier .einwilligung { max-width: 440px; width: 100%; padding: 20px; border-radius: 22px; background: var(--flaeche); box-shadow: var(--schatten); }
 .einwilligung h2 { margin: 0; font-size: 19px; }
 .werkzeug-knopf.gefahr { color: var(--rot); }
+
+.kalender-tab { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 11px; border-radius: 13px; font-size: 13px; font-weight: 650; color: var(--akzent); background: var(--akzent-weich); }
+.kalender-tab[aria-pressed="true"] { background: var(--akzent); color: var(--auf-akzent); }
+.kalender-naechster { display: grid; gap: 6px; padding: 18px; border-radius: 18px; text-align: left; background: var(--akzent-weich); color: var(--ink); }
+.kalender-naechster span { font-size: 13px; color: var(--ink2); }
+.kalender-naechster span:first-child { color: var(--akzent); font-weight: 650; }
+.kalender-naechster strong { font-size: 25px; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.vorbereitung { padding: 14px; border-radius: 14px; background: var(--flaeche); }
+.vorbereitung h3 { margin: 0; font-size: 15px; }
+.vorbereitung p { margin: 6px 0 10px; font-size: 13px; color: var(--ink2); }
+.vorbereitung textarea, .termin-form select { color: var(--ink); background: var(--fuell); border: 0; border-radius: 9px; font: inherit; padding: 8px; }
+.vorbereitung textarea { width: 100%; resize: vertical; font-size: 16px; }
+.termine-demo { min-height: 40px; align-self: flex-start; }
+@media (max-width: 370px) { .kalender-tab span { display: none; } }
+.install-karte::backdrop{background:#0b123d66}
+.install-karte[open]{width:min(430px,calc(100% - 32px));border:0;padding:24px;border-radius:24px;background:var(--flaeche);color:var(--ink);box-shadow:var(--schatten);display:grid;gap:12px}
+.install-karte h2,.install-karte p{margin:0}.install-karte p{font-size:14px;color:var(--ink2)}
+.ort-formular .mini-suche, .mini-suche.ort-formular { display: flex; align-items: center; gap: 8px; }
+.ort-formular .mini-suche input, .mini-suche.ort-formular input { flex: 1; min-width: 0; }
+.ort-formular .zeile { text-align: left; }
+
+.termine-liste .termin-aufbruch { color: var(--akzent); }

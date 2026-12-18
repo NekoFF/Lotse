@@ -9,7 +9,7 @@ import { luftlinie, MODI, zeitenLesbar, type LngLat, type Modus, type Start } fr
 import type { KiStatus } from "../ki/assistent";
 import type { FahrtenStand, WegStand } from "../lib/wege";
 import { TRANSITOUS_QUELLEN } from "../services/oepnv";
-import { PUFFER_MIN, type Termin } from "../lib/termine";
+import { losgehzeit, type Termin } from "../lib/termine";
 import { telLink } from "../services/dienste";
 import type { Ort } from "../services/orte";
 import { Auto, Brief, Bus, Gebaeude, Gruppe, Info, Essen, Extern, Gehen, Kalender, Merken, Pille, Rad, Route as RouteIc, Schliessen, Standort, Stern, Stetho, Suche, Tasse, Teilen, Telefon, Uhr, Wagen, Zurueck } from "../ui/icons";
@@ -139,7 +139,7 @@ export function RouteInhalt({ o, start, modus, setModus, oepnv, setOepnv, fahrte
   const [schritteAuf, setSchritteAuf] = useState(false);
   const weg = wege[modus];
   const r = weg.routen[wahl] ?? weg.route;
-  const los = r && termin ? new Date(new Date(termin.zeit).getTime() - (PUFFER_MIN * 60 + min(r.s) * 60) * 1000) : null;
+  const los = r && termin ? losgehzeit(new Date(termin.zeit), r.s, termin.puffer) : null;
   return (
     <div className="inhalt route">
       <Kopf titel={o.name} unter="Route" onZurueck={onZurueck} onZu={onZu} />
@@ -227,7 +227,7 @@ export function RouteInhalt({ o, start, modus, setModus, oepnv, setOepnv, fahrte
       )}
 
       {!oepnv && r && los && termin && (
-        <div className="los-box"><Uhr size={18} /><span>Termin <b>{uhr(new Date(termin.zeit))}</b> – los um <b className="mono">{uhr(los)}</b> ({PUFFER_MIN} Min Puffer)</span></div>
+        <div className="los-box"><Uhr size={18} /><span>Termin <b>{uhr(new Date(termin.zeit))}</b> – los um <b className="mono">{uhr(los)}</b> ({termin.puffer} Min Puffer)</span></div>
       )}
 
       {!oepnv && r && (
