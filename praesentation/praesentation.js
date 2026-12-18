@@ -64,6 +64,7 @@ form.addEventListener("submit", async (event) => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ note: rating, kommentar: comment }),
       });
+      if (response.status === 429) { status.textContent = "Danke – von diesem Gerät sind schon genug Antworten da."; return; }
       if (!response.ok) throw new Error("Feedback nicht gespeichert");
       form.reset();
       status.textContent = "Danke, deine Antwort wurde gespeichert.";
@@ -105,7 +106,8 @@ function ergebnisLaden() {
 // Handy-Zugang: QR-Code nur, wenn der Starter mit --lan läuft
 fetch("netz", { cache: "no-store" }).then((r) => r.ok && r.json()).then((d) => {
   if (!d?.url || !window.lotseQr) return;
-  document.querySelector("#qr-bild").innerHTML = window.lotseQr(d.url);
-  document.querySelector("#qr-link").textContent = d.url.replace(/^http:\/\//, "");
-  document.querySelector("#qr").hidden = false;
+  const svg = window.lotseQr(d.url);
+  document.querySelectorAll(".qr-bild").forEach((el) => { el.innerHTML = svg; });
+  document.querySelectorAll(".qr-link").forEach((el) => { el.textContent = d.url.replace(/^http:\/\//, ""); });
+  document.querySelectorAll(".qr").forEach((el) => { el.hidden = false; });
 }).catch(() => { /* ohne Server kein QR-Code */ });

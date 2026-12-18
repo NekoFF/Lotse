@@ -3,6 +3,7 @@
 import argparse
 import json
 import socket
+import time
 import webbrowser
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -11,8 +12,19 @@ from threading import Lock, Timer
 from urllib.parse import urlparse
 
 
+# Antworten liegen außerhalb des Pakets: kein Verlust beim Neubauen, nicht versehentlich in einer Abgabe-ZIP
+FEEDBACK_DATEI = Path.home() / "Lotse-Feedback" / "Feedback-lokal.jsonl"
+MAX_POSTS, FENSTER_S = 3, 600  # je Gerät höchstens 3 Antworten in 10 Minuten (nur im Arbeitsspeicher)
+_posts = {}
+
+
 class LotseHandler(SimpleHTTPRequestHandler):
-    def __init__(self, *args, feedback=None, guard=None, netz=None, **kwargs):
+    timeout = 10  # hängende Verbindungen nach 10 s schließen
+    server_version = "Lotse"
+    sys_version = ""
+
+    def __init__(self, *args, feedback=None, guard=None, netz=None, hosts=(), **kwargs):
+        self.hosts = hosts
         self.feedback = feedback
         self.guard = guard
         self.netz = netz
@@ -32,9 +44,20 @@ class LotseHandler(SimpleHTTPRequestHandler):
             self.send_error(404)
             return
         origin = urlparse(self.headers.get("Origin", ""))
-        if origin.scheme != "http" or origin.netloc != self.headers.get("Host"):
+        host = self.headers.get("Host", "")
+        if origin.scheme != "http" or origin.netloc != host or host not in self.hosts:
             self.send_error(403)
             return
+        ip = self.client_address[0]
+        if not ip.startswith("127."):
+            jetzt = time.monotonic()
+            with self.guard:
+                zeiten = [t for t in _posts.get(ip, []) if jetzt - t < FENSTER_S]
+                if len(zeiten) >= MAX_POSTS:
+                    _posts[ip] = zeiten
+                    self.json_antwort(429, {"gespeichert": False})
+                    return
+                _posts[ip] = zeiten + [jetzt]
         try:
             size = int(self.headers.get("Content-Length", "0"))
             if not 1 <= size <= 4096 or self.headers.get_content_type() != "application/json":
@@ -43,6 +66,8 @@ class LotseHandler(SimpleHTTPRequestHandler):
             note = daten["note"]
             kommentar = daten.get("kommentar", "")
             if type(note) is not int or not 1 <= note <= 5 or not isinstance(kommentar, str) or len(kommentar) > 400:
+                raise ValueError
+            if any(ord(c) < 32 and c not in "\n\t" for c in kommentar) or any(0x7f <= ord(c) < 0xa0 for c in kommentar):
                 raise ValueError
         except (ValueError, KeyError, TypeError, AttributeError):
             self.json_antwort(400, {"gespeichert": False})
@@ -124,10 +149,13 @@ def main():
     public = Path(__file__).resolve().parent / "web"
     if not (public / "Lotse" / "app" / "index.html").is_file():
         parser.exit(1, "Das gebaute Paket fehlt. Bitte zuerst die Abgabe-ZIP vollständig entpacken.\n")
-    feedback = public.parent / "Feedback-lokal.jsonl" if args.umfrage else None
+    feedback = FEEDBACK_DATEI if args.umfrage else None
+    if feedback is not None:
+        feedback.parent.mkdir(mode=0o700, exist_ok=True)
     ip = netzadresse() if args.lan else None
     netz = f"http://{ip}:{args.port}/Lotse/" if ip else None
-    handler = partial(LotseHandler, directory=public, feedback=feedback, guard=Lock(), netz=netz)
+    hosts = {f"127.0.0.1:{args.port}", f"localhost:{args.port}"} | ({f"{ip}:{args.port}"} if ip else set())
+    handler = partial(LotseHandler, directory=public, feedback=feedback, guard=Lock(), netz=netz, hosts=frozenset(hosts))
     try:
         server = ThreadingHTTPServer(("0.0.0.0" if args.lan else "127.0.0.1", args.port), handler)
     except OSError as err:

@@ -6,7 +6,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
-datei = Path(__file__).with_name("Feedback-lokal.jsonl")
+datei = Path.home() / "Lotse-Feedback" / "Feedback-lokal.jsonl"
 if not datei.exists():
     raise SystemExit("Bisher keine eingegangenen Antworten.")
 zeilen = [json.loads(zeile) for zeile in datei.read_text(encoding="utf-8").splitlines() if zeile.strip()]
@@ -21,4 +21,5 @@ if "--kommentare" in sys.argv:
     print("\nKommentare:")
     for eintrag in zeilen:
         if eintrag["kommentar"]:
-            print(f"- ({eintrag['note']}) {eintrag['kommentar']}")
+            text = "".join(c if c.isprintable() else " " for c in eintrag["kommentar"])
+            print(f"- ({eintrag['note']}) {text}")
