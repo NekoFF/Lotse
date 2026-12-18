@@ -42,15 +42,46 @@ if ("IntersectionObserver" in window) {
 const form = document.querySelector("#survey");
 const submit = document.querySelector("#feedback-submit");
 const status = document.querySelector("#feedback-status");
+// Zwei Betriebsarten: öffentlich (GitHub Pages → Supabase, EU) oder Vorführrechner (Start-Lotse.py)
+const OEFFENTLICH = location.protocol === "https:" && location.hostname.endsWith(".github.io");
+const SB_URL = "https://wigbijqzdrplwfwgczxl.supabase.co";
+// Öffentlicher Schlüssel (Rolle "anon"): darf nur eine Bewertung einfügen und die Gesamtzahlen lesen (Row Level Security)
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndpZ2JpanF6ZHJwbHdmd2djenhsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzNTgyMzIsImV4cCI6MjEwODkzNDIzMn0.ISzRFJZ5NRbKTy7_elLh3-OcaLmKtBfnhkYbR75t6-A";
+const sbKopf = { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json" };
 let feedbackAktiv = false;
-fetch("feedback-status").then((response) => response.ok && response.json()).then((daten) => {
-  if (!daten?.aktiv) return;
+const INFO_LOKAL = "Freiwillig. Bewertung und Kommentar werden nur auf dem Vorführrechner gespeichert (ohne IP-Adresse); hier erscheinen nur die Gesamtzahlen. Keine Namen oder Gesundheitsdaten eintragen.";
+const INFO_OEFFENTLICH = "Freiwillig und ohne Anmeldung. Bewertung, Kommentar und Zeitpunkt werden bei Supabase (Server in Frankfurt) gespeichert – ohne Namen und ohne IP-Adresse in der Datenbank. Kommentare liest nur das Projektteam; hier erscheinen nur die Gesamtzahlen. Keine Namen oder Gesundheitsdaten eintragen. Mehr unter „Impressum & Datenschutz“.";
+function feedbackAn(info) {
   feedbackAktiv = true;
   submit.textContent = "Feedback abgeben";
+  document.querySelector("#feedback-info").textContent = info;
   ergebnisLaden();
-  setInterval(ergebnisLaden, 4000);
-  document.querySelector("#feedback-info").textContent = "Freiwillig. Bewertung und Kommentar werden nur auf dem Vorführrechner gespeichert (ohne IP-Adresse); hier erscheinen nur die Gesamtzahlen. Keine Namen oder Gesundheitsdaten eintragen.";
+  setInterval(ergebnisLaden, OEFFENTLICH ? 8000 : 4000);
+}
+if (OEFFENTLICH) feedbackAn(INFO_OEFFENTLICH);
+else fetch("feedback-status").then((response) => response.ok && response.json()).then((daten) => {
+  if (daten?.aktiv) feedbackAn(INFO_LOKAL);
 }).catch(() => { /* Auf dem statischen Server bleibt der Download verfügbar. */ });
+
+async function senden(note, kommentar) {
+  if (OEFFENTLICH) {
+    return fetch(`${SB_URL}/rest/v1/praesentation_feedback`, {
+      method: "POST", headers: { ...sbKopf, Prefer: "return=minimal" },
+      body: JSON.stringify({ note, kommentar }),
+    });
+  }
+  return fetch("feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ note, kommentar }) });
+}
+async function ergebnisHolen() {
+  if (OEFFENTLICH) {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/praesentation_ergebnis`, { method: "POST", headers: sbKopf, body: "{}", cache: "no-store" });
+    if (!r.ok) return null;
+    const e = await r.json();
+    return { aktiv: true, anzahl: e.anzahl, mittel: e.mittel, verteilung: e.verteilung };
+  }
+  const r = await fetch("feedback-ergebnis", { cache: "no-store" });
+  return r.ok ? r.json() : null;
+}
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -59,11 +90,7 @@ form.addEventListener("submit", async (event) => {
   if (feedbackAktiv) {
     submit.disabled = true;
     try {
-      const response = await fetch("feedback", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ note: rating, kommentar: comment }),
-      });
+      const response = await senden(rating, comment);
       if (response.status === 429) { status.textContent = "Danke – von diesem Gerät sind schon genug Antworten da."; return; }
       if (!response.ok) throw new Error("Feedback nicht gespeichert");
       form.reset();
@@ -85,7 +112,7 @@ form.addEventListener("submit", async (event) => {
 
 // Ergebnis der Umfrage: nur Anzahl, Mittelwert und Verteilung (keine Kommentare am Beamer)
 function ergebnisLaden() {
-  fetch("feedback-ergebnis", { cache: "no-store" }).then((r) => r.ok && r.json()).then((e) => {
+  ergebnisHolen().then((e) => {
     if (!e?.aktiv) return;
     document.querySelector("#ergebnis").hidden = false;
     document.querySelector("#ergebnis-mittel").textContent = e.mittel == null ? "–" : `${e.mittel.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / 5`;
@@ -103,11 +130,14 @@ function ergebnisLaden() {
   }).catch(() => { /* statischer Server: kein Ergebnis */ });
 }
 
-// Handy-Zugang: QR-Code nur, wenn der Starter mit --lan läuft
-fetch("netz", { cache: "no-store" }).then((r) => r.ok && r.json()).then((d) => {
-  if (!d?.url || !window.lotseQr) return;
-  const svg = window.lotseQr(d.url);
+// Handy-Zugang: öffentlich die eigene Adresse, am Vorführrechner nur mit --lan
+function qrZeigen(url) {
+  if (!url || !window.lotseQr) return;
+  const svg = window.lotseQr(url);
   document.querySelectorAll(".qr-bild").forEach((el) => { el.innerHTML = svg; });
-  document.querySelectorAll(".qr-link").forEach((el) => { el.textContent = d.url.replace(/^http:\/\//, ""); });
+  document.querySelectorAll(".qr-link").forEach((el) => { el.textContent = url.replace(/^https?:\/\//, ""); });
   document.querySelectorAll(".qr").forEach((el) => { el.hidden = false; });
-}).catch(() => { /* ohne Server kein QR-Code */ });
+  if (OEFFENTLICH) document.querySelectorAll(".qr small").forEach((el) => { el.textContent = el.closest("#qr") ? "Bitte nur erfundene Daten verwenden." : ""; });
+}
+if (OEFFENTLICH) qrZeigen(`${location.origin}/Lotse/`);
+else fetch("netz", { cache: "no-store" }).then((r) => r.ok && r.json()).then((d) => qrZeigen(d?.url)).catch(() => { /* ohne Server kein QR-Code */ });
