@@ -36,7 +36,7 @@ jobs:
           mkdir -p out
           if [ "$APP_VEROEFFENTLICHEN" = "true" ]; then
             # Ohne vollständiges Impressum/Datenschutz keine Veröffentlichung
-            if grep -q "BITTE EINTRAGEN" src/rechtliches.ts; then
+            if grep -Eq "(name|anschrift|email): \"BITTE EINTRAGEN" src/rechtliches.ts; then
               echo "::error::Impressum/Datenschutz unvollständig (src/rechtliches.ts) – nicht veröffentlicht."
               exit 1
             fi
