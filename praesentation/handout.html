@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lotse – Handout</title>
+<link rel="icon" href="favicon.png">
+<style>
+:root{--ink:#131b42;--muted:#586481;--blue:#2447e6;--line:#dce4f2}
+*{box-sizing:border-box}body{margin:0;background:#eef2fb;color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+.blatt{width:min(210mm,100% - 24px);margin:24px auto;background:#fff;padding:16mm 15mm;border-radius:10px;box-shadow:0 10px 40px #1a2e6820}
+.kopf{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid var(--blue);padding-bottom:10px}
+.kopf img{width:40px;height:40px;border-radius:11px}h1{margin:0;font-size:30px;letter-spacing:-.04em}h1 span{color:var(--blue)}
+.unter{margin:2px 0 0;color:var(--muted);font-size:13px}.badge{font-size:11px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:#8a5a00;background:#ffe9b8;border-radius:999px;padding:4px 10px;white-space:nowrap}
+h2{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin:16px 0 6px}
+p{margin:0 0 6px}ul{margin:0;padding-left:18px}li{margin-bottom:3px}
+.spalten{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
+.kasten{background:#f3f6fd;border-radius:10px;padding:10px 12px}
+.fuss{margin-top:14px;border-top:1px solid var(--line);padding-top:8px;font-size:11.5px;color:var(--muted)}
+.leiste{width:min(210mm,100% - 24px);margin:16px auto 0;display:flex;gap:10px}
+.leiste button,.leiste a{font:inherit;font-weight:700;font-size:14px;padding:10px 16px;border-radius:12px;border:0;background:var(--blue);color:#fff;cursor:pointer;text-decoration:none}
+.leiste a{background:#fff;color:var(--ink);border:1px solid var(--line)}
+@media(max-width:640px){.spalten{grid-template-columns:1fr}.blatt{padding:20px}}
+@media print{body{background:#fff}.leiste{display:none}.blatt{box-shadow:none;margin:0;width:auto;padding:0;border-radius:0}@page{size:A4;margin:14mm}}
+</style>
+</head>
+<body>
+<div class="leiste"><button type="button" onclick="print()">Drucken / als PDF speichern</button><a href="./#material">Zurück zur Präsentation</a></div>
+<article class="blatt">
+  <div class="kopf">
+    <div style="display:flex;gap:12px;align-items:center"><img src="favicon.png" alt=""><div><h1>Lotse – <span>Dein Termin. Dein Weg.</span></h1><p class="unter">Schulprojekt · Werner-von-Siemens-Schule Wetzlar · Bildungsgang ITA · 2026/27</p></div></div>
+    <span class="badge">Prototyp</span>
+  </div>
+
+  <h2>Die Idee</h2>
+  <p>Ein Kalender sagt, <b>wann man da sein muss</b>. Er sagt nicht, <b>wann man losgehen muss</b>. Lotse verbindet Kalender und Karte: Aus der echten Wegzeit und einem selbst gewählten Puffer berechnet die App die <b>Losgehzeit</b> – und zeigt den Weg bis zum richtigen Raum.</p>
+
+  <div class="spalten">
+    <div>
+      <h2>Was der Prototyp kann</h2>
+      <ul>
+        <li><b>Termine:</b> Arzttermin, Treffen, Erinnerung – mit Puffer, Losgehzeit und Export als Kalenderdatei (.ics).</li>
+        <li><b>Wege:</b> zu Fuß, Rad, Auto sowie Bus &amp; Bahn.</li>
+        <li><b>Suche in Alltagssprache:</b> „Zahn abgebrochen“ → Zahnarztpraxen. Keine Diagnose.</li>
+        <li><b>Sicherheit:</b> Notfall-Begriffe → sofort 112 bzw. 116 117.</li>
+        <li><b>Treffpunkt</b> für 2–4 Personen, fair für alle erreichbar.</li>
+        <li><b>Unsere Schule:</b> drei Etagen, Raumsuche („Raum 152“), Gebäude in 3D.</li>
+        <li><b>KI optional</b> direkt auf dem Gerät – der Text verlässt das Gerät nicht.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Technik</h2>
+      <ul>
+        <li>Web-App (PWA): React 19, TypeScript, Vite</li>
+        <li>Karte: MapLibre GL, OpenStreetMap-Daten</li>
+        <li>Dienste: Nominatim (Adressen), FOSSGIS-OSRM (Wege), Transitous (Bus &amp; Bahn)</li>
+        <li>Gebäude: amtliches 3D-Modell LoD2 (HVBG), eigener Etagenplan</li>
+        <li>121 automatische Tests</li>
+      </ul>
+      <h2>Datenschutz</h2>
+      <ul>
+        <li>Kein Konto, keine Cookies, kein Tracking.</li>
+        <li>Termine bleiben im Browser; „Alle meine Daten löschen“ entfernt alles.</li>
+        <li>Für Karte, Suche und Wege gehen Anfragen an öffentliche Dienste.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Grenzen – ehrlich gesagt</h2>
+  <div class="kasten">Prototyp, nicht veröffentlicht. Lotse bucht keine Termine. Erinnerungen laufen, solange die App offen ist; dauerhaft über die .ics-Datei im eigenen Kalender. Der Innenplan zeigt nur unser Schulgebäude. Daten von öffentlichen Diensten können fehlen – das zeigt Lotse offen an.</div>
+
+  <h2>Selbst ausprobieren</h2>
+  <p>QR-Code auf der Präsentationsseite scannen (gleiches WLAN) und z. B. eingeben: „Termin morgen 10 Uhr Hausarzt“ · „Zahn abgebrochen“ · „Raum 152“ · „Treffpunkt“. Bitte nur erfundene Daten verwenden.</p>
+
+  <h2>Team</h2>
+  <p>Dima (Projektleitung) · Fateme · Michal · Abdi. KI-Werkzeuge (Claude, Codex) halfen bei Entwürfen, Programmierung, Tests und Texten; Auswahl und Prüfung lagen beim Team.</p>
+
+  <p class="fuss">Kartendaten © OpenStreetMap-Mitwirkende (ODbL) · Kacheln OpenFreeMap, © OpenMapTiles · 3D-Gebäudemodell LoD2 © HVBG Hessen, bearbeitet · Alle Quellen und Lizenzen: Präsentationsseite → „Quellen &amp; Lizenzen“.</p>
+</article>
+</body>
+</html>

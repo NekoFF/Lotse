@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lotse – Quellen und Lizenzen</title>
+<link rel="icon" href="favicon.png">
+<style>
+:root{--ink:#131b42;--muted:#586481;--blue:#2447e6;--line:#dce4f2}
+*{box-sizing:border-box}body{margin:0;background:#f6f8fd;color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+main{width:min(920px,100% - 32px);margin:32px auto 60px}
+h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.045em;margin:0}.unter{color:var(--muted);margin:6px 0 22px}
+h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin:28px 0 10px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}th{background:#eef2fb;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}a{color:var(--blue)}td:first-child{font-weight:650;width:30%}
+.hinweis{background:#fff8e8;border-left:3px solid #f0b43c;padding:12px 14px;border-radius:0 10px 10px 0;margin-top:18px;font-size:14px}
+.leiste{display:flex;gap:10px;margin-bottom:22px}.leiste a,.leiste button{font:inherit;font-weight:700;font-size:14px;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;cursor:pointer}
+@media(max-width:640px){td:first-child{width:auto}th:nth-child(3),td:nth-child(3){display:none}}
+@media print{.leiste{display:none}body{background:#fff}main{margin:0;width:auto}}
+</style>
+</head>
+<body>
+<main>
+<div class="leiste"><a href="./#material">← Zurück zur Präsentation</a><button type="button" onclick="print()">Drucken / PDF</button></div>
+<h1>Quellen &amp; Lizenzen</h1>
+<p class="unter">Lotse · Prototyp · Schulprojekt Werner-von-Siemens-Schule Wetzlar · geprüfte Stände siehe Projektdokumentation</p>
+
+<h2>Daten und Karten</h2>
+<table>
+<tr><th>Was</th><th>Quelle</th><th>Lizenz / Bedingung</th></tr>
+<tr><td>Kartendaten, Orte, Praxen, Öffnungszeiten</td><td><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende</a></td><td>Open Database License (ODbL)</td></tr>
+<tr><td>Vektorkacheln der Karte</td><td><a href="https://openfreemap.org">OpenFreeMap</a>, Schema <a href="https://openmaptiles.org">© OpenMapTiles</a></td><td>Namensnennung</td></tr>
+<tr><td>Kartenstil (angepasst)</td><td>Positron / Dark Matter (OpenMapTiles, CARTO), OpenFreeMap Styles</td><td>Code BSD-3-Clause bzw. MIT, Design CC BY 4.0 – <a href="app/karte/LIZENZ.txt">vollständiger Lizenztext</a></td></tr>
+<tr><td>Schriften und Symbole der Karte</td><td>Noto Sans · Maki-Symbole · Natural Earth</td><td>SIL OFL 1.1 · CC0 1.0 · gemeinfrei</td></tr>
+<tr><td>Schulgebäude in 3D (Hülle, Lage, Maßstab)</td><td>3D-Gebäudemodell LoD2, © Hessische Verwaltung für Bodenmanagement und Geoinformation (HVBG), 2026</td><td>§ 18 HVGG, frei nutzbar; <b>bearbeitet</b> (ein Gebäude ausgewählt, umgerechnet, Plan eingepasst)</td></tr>
+<tr><td>Luftbild DOP20</td><td>HVBG</td><td>nur zur Sichtprüfung genutzt, nicht enthalten</td></tr>
+<tr><td>Etagenplan der Schule</td><td>eigene Nachzeichnung nach dem Orientierungsschild im Gebäude</td><td>eigene Arbeit</td></tr>
+<tr><td>Fotos von Orten in der App</td><td><a href="https://commons.wikimedia.org">Wikimedia Commons</a> / Wikidata</td><td>Lizenz je Bild, in der App angegeben</td></tr>
+<tr><td>Bilder auf der Präsentationsseite</td><td>eigene Bildschirmfotos der App</td><td>Karteninhalt © OpenStreetMap-Mitwirkende</td></tr>
+</table>
+
+<h2>Dienste, die der Prototyp anfragt</h2>
+<table>
+<tr><th>Dienst</th><th>Anbieter</th><th>Wofür / Regeln</th></tr>
+<tr><td>Adresssuche</td><td>Nominatim (OpenStreetMap Foundation)</td><td>Suche nach Orten; höchstens 1 Anfrage pro Sekunde – <a href="https://operations.osmfoundation.org/policies/nominatim/">Nutzungsrichtlinie</a></td></tr>
+<tr><td>Wege zu Fuß, Rad, Auto</td><td>FOSSGIS e. V., OSRM</td><td><a href="https://routing.openstreetmap.de/about.html">routing.openstreetmap.de</a>; Beispielroute einmalig gespeichert</td></tr>
+<tr><td>Bus &amp; Bahn</td><td>Transitous (MOTIS)</td><td><a href="https://transitous.org">transitous.org</a>, nicht kommerziell; Tagesgrenze im Prototyp</td></tr>
+<tr><td>KI auf dem Gerät (optional)</td><td>WebLLM (MLC AI), Modell über Hugging Face</td><td>nur auf Wunsch; der Text bleibt auf dem Gerät</td></tr>
+<tr><td>Online-Termin (Link)</td><td>Doctolib</td><td>nur ein Link zur Website des Anbieters, keine Schnittstelle</td></tr>
+</table>
+
+<h2>Programmbibliotheken</h2>
+<table>
+<tr><th>Bibliothek</th><th>Version</th><th>Lizenz</th></tr>
+<tr><td>React, React DOM</td><td>19.3</td><td>MIT</td></tr>
+<tr><td>MapLibre GL JS</td><td>5.24</td><td>BSD-3-Clause</td></tr>
+<tr><td>Vite</td><td>6.4</td><td>MIT</td></tr>
+<tr><td>vite-plugin-pwa / Workbox</td><td>1.0 / 7.4</td><td>MIT</td></tr>
+<tr><td>WebLLM (@mlc-ai/web-llm)</td><td>0.2.86</td><td>Apache-2.0</td></tr>
+</table>
+
+<h2>Standards und Fachquellen</h2>
+<table>
+<tr><th>Thema</th><th>Quelle</th><th>Genutzt für</th></tr>
+<tr><td>Kalenderdatei</td><td><a href="https://www.rfc-editor.org/rfc/rfc5545">RFC 5545 – iCalendar</a></td><td>.ics-Export mit Erinnerungen (VEVENT, VALARM)</td></tr>
+<tr><td>Datenschutz</td><td><a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj">DSGVO (EUR-Lex)</a>, Art. 4, 5, 9, 13</td><td>Gesundheitsbezug, Einwilligung, Informationspflichten</td></tr>
+<tr><td>Ärztlicher Bereitschaftsdienst</td><td><a href="https://www.116117.de">116117.de</a></td><td>Abgrenzung 116 117 und Notruf 112</td></tr>
+<tr><td>Installierbare Web-App</td><td><a href="https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable">MDN – Making PWAs installable</a></td><td>Installation, sicherer Ursprung</td></tr>
+</table>
+
+<h2>Werkzeuge</h2>
+<table>
+<tr><th>Werkzeug</th><th>Einsatz</th><th>Verantwortung</th></tr>
+<tr><td>Claude (Anthropic), Codex (OpenAI)</td><td>Entwürfe, Programmierung, Tests, Texte</td><td>Auswahl, Prüfung und Abgabe durch das Team</td></tr>
+</table>
+
+<p class="hinweis"><b>Prototyp:</b> Lotse ist nicht veröffentlicht. Vor einer Veröffentlichung wären u. a. vollständige Anbieter- und Datenschutzangaben sowie Tests auf echten Geräten nötig.</p>
+</main>
+</body>
+</html>

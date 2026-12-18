@@ -12,9 +12,10 @@ from urllib.parse import urlparse
 
 
 class LotseHandler(SimpleHTTPRequestHandler):
-    def __init__(self, *args, feedback=None, guard=None, **kwargs):
+    def __init__(self, *args, feedback=None, guard=None, netz=None, **kwargs):
         self.feedback = feedback
         self.guard = guard
+        self.netz = netz
         super().__init__(*args, **kwargs)
 
     def json_antwort(self, status, daten):
@@ -58,9 +59,30 @@ class LotseHandler(SimpleHTTPRequestHandler):
                 return
         self.json_antwort(201, {"gespeichert": True})
 
+    def ergebnis(self):
+        """Nur Zahlen (Anzahl, Mittelwert, Verteilung) – keine Kommentare, keine Einzelantworten."""
+        verteilung = [0] * 5
+        if self.feedback is not None and self.feedback.is_file():
+            with self.guard:
+                for zeile in self.feedback.read_text(encoding="utf-8").splitlines():
+                    try:
+                        note = json.loads(zeile)["note"]
+                        if type(note) is int and 1 <= note <= 5:
+                            verteilung[note - 1] += 1
+                    except (ValueError, KeyError, TypeError):
+                        continue
+        anzahl = sum(verteilung)
+        mittel = round(sum((i + 1) * n for i, n in enumerate(verteilung)) / anzahl, 2) if anzahl else None
+        return {"aktiv": self.feedback is not None, "anzahl": anzahl, "mittel": mittel, "verteilung": verteilung}
+
     def do_GET(self):
         if self.path == "/Lotse/feedback-status":
             self.json_antwort(200, {"aktiv": self.feedback is not None})
+        elif self.path == "/Lotse/netz":
+            # Link für Handys im selben Netz (nur mit --lan), sonst null
+            self.json_antwort(200, {"url": self.netz})
+        elif self.path == "/Lotse/feedback-ergebnis":
+            self.json_antwort(200, self.ergebnis())
         elif self.path == "/":
             self.send_response(302)
             self.send_header("Location", "/Lotse/")
@@ -103,7 +125,9 @@ def main():
     if not (public / "Lotse" / "app" / "index.html").is_file():
         parser.exit(1, "Das gebaute Paket fehlt. Bitte zuerst die Abgabe-ZIP vollständig entpacken.\n")
     feedback = public.parent / "Feedback-lokal.jsonl" if args.umfrage else None
-    handler = partial(LotseHandler, directory=public, feedback=feedback, guard=Lock())
+    ip = netzadresse() if args.lan else None
+    netz = f"http://{ip}:{args.port}/Lotse/" if ip else None
+    handler = partial(LotseHandler, directory=public, feedback=feedback, guard=Lock(), netz=netz)
     try:
         server = ThreadingHTTPServer(("0.0.0.0" if args.lan else "127.0.0.1", args.port), handler)
     except OSError as err:
@@ -112,8 +136,7 @@ def main():
         url = f"http://127.0.0.1:{server.server_port}/Lotse/"
         print(f"Präsentation am Rechner: {url}", flush=True)
         if args.lan:
-            ip = netzadresse()
-            print(f"Link im selben Netz: http://{ip}:{server.server_port}/Lotse/" if ip else "LAN-Adresse in den Netzwerkeinstellungen nachsehen.", flush=True)
+            print(f"Link im selben Netz (auch als QR-Code auf der Seite): {netz}" if netz else "LAN-Adresse in den Netzwerkeinstellungen nachsehen.", flush=True)
         if feedback is not None:
             print(f"Umfrage aktiv. Antworten: {feedback}", flush=True)
         print("Dieses Fenster geöffnet lassen. Beenden mit Strg+C.", flush=True)

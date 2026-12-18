@@ -4,19 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#131b42">
-<title>Lotse – Termine, Wege und Erinnerungen</title>
+<title>Lotse – Prototyp</title>
 <link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="praesentation.css">
+<script src="qr.js" defer></script>
 <script src="praesentation.js" defer></script>
 </head>
 <body>
-<header class="nav wrap"><a class="brand" href="#start"><img src="favicon.png" alt="">Lotse</a><nav aria-label="Präsentation"><a href="#ablauf">So funktioniert’s</a><a href="#feedback">Feedback</a><a class="nav-action" href="app/?view=termine">App öffnen ↗</a></nav></header>
+<header class="nav wrap"><a class="brand" href="#start"><img src="favicon.png" alt="">Lotse <span class="badge">Prototyp</span></a><nav aria-label="Präsentation"><a href="#ablauf">So funktioniert’s</a><a href="#mehr">Mehr</a><a href="#technik">Technik</a><a href="#material">Handout &amp; Quellen</a><a href="#feedback">Feedback</a><a class="nav-action" href="app/?view=termine">App öffnen ↗</a></nav></header>
 <main id="start">
 <section class="hero wrap">
-  <div class="hero-copy"><p class="eyebrow">WER­NER-VON-SIEMENS-SCHULE WETZLAR · ITA</p>
+  <div class="hero-copy"><p class="eyebrow">SCHULPROJEKT · WERNER-VON-SIEMENS-SCHULE WETZLAR · ITA</p>
   <h1>Dein Termin.<br><em>Dein Weg.</em></h1>
-  <p>Lotse verbindet Kalender und Karte. Die App plant deine Anreise mit Puffer und zeigt dir, wann du losmusst.</p>
-  <div class="actions"><a class="button primary" href="app/?view=termine">Lotse ausprobieren <span>↗</span></a><a class="button secondary" href="#ablauf">Demo ansehen <span>↓</span></a></div></div>
+  <p>Ein Kalender sagt dir, wann du da sein musst. Lotse sagt dir auch, wann du losmusst – und zeigt dir den Weg bis zur richtigen Tür.</p>
+  <div class="actions"><a class="button primary" href="app/?view=termine">Prototyp ausprobieren <span>↗</span></a><a class="button secondary" href="#ablauf">Demo ansehen <span>↓</span></a></div>
+  <p class="hinweis-prototyp"><b>Prototyp:</b> kein fertiges Produkt, nicht veröffentlicht. Beispieltermine sind gekennzeichnet. Karte, Suche und Wege kommen von öffentlichen Diensten.</p></div>
   <figure class="product"><img src="bilder/kalender.webp" alt="Lotse-App mit geöffnetem Kalender und dem nächsten Termin auf einer Stadtkarte" width="1440" height="960"><figcaption>KALENDERANSICHT · © OPENSTREETMAP-MITWIRKENDE</figcaption></figure>
 </section>
 <section class="story" id="ablauf">
@@ -26,32 +28,70 @@
       <div class="progress" aria-hidden="true"><i></i><i></i><i></i></div>
     </div>
     <div class="scenes">
-      <article class="scene" data-image="kalender" data-caption="01 / TERMIN MERKEN" data-alt="Kalenderansicht in Lotse"><p class="eyebrow">01 / PLANEN</p><h2>Alles, was ansteht.</h2><p>Arzttermine, Treffen und Erinnerungen an einem Ort. Lege fest, ob Lotse dich ein, zwei oder drei Tage früher erinnern soll.</p></article>
-      <article class="scene" data-image="weg" data-caption="02 / WEG ANSEHEN" data-alt="Lotse zeigt einen berechneten Weg auf der Karte"><p class="eyebrow">02 / LOSGEHEN</p><h2>Um zehn dort. Wann los?</h2><p>Lotse rechnet vom Termin zurück. Wegzeit und dein Puffer ergeben die Losgehzeit. Wenn ein Dienst ausfällt, zeigt die App an, dass gerade keine Route verfügbar ist.</p></article>
-      <article class="scene" data-image="schule" data-caption="03 / RAUM FINDEN" data-alt="Lotse zeigt Raum 152 im Etagenplan der Schule"><p class="eyebrow">03 / ANKOMMEN</p><h2>Bis zur richtigen Tür.</h2><p>Für unsere Schule zeigt der Prototyp den Raum im Etagenplan. Probiere in der Suche „Raum 152“.</p></article>
+      <article class="scene" data-image="kalender.webp" data-caption="01 / TERMIN MERKEN" data-alt="Kalenderansicht in Lotse"><p class="eyebrow">01 / PLANEN</p><h2>Alles, was ansteht.</h2><p>Arzttermine, Treffen und Erinnerungen an einem Ort. Lege fest, ob Lotse dich ein, zwei oder drei Tage früher erinnern soll.</p></article>
+      <article class="scene" data-image="weg.webp" data-caption="02 / WEG ANSEHEN" data-alt="Lotse zeigt einen berechneten Weg auf der Karte"><p class="eyebrow">02 / LOSGEHEN</p><h2>Um zehn dort. Wann los?</h2><p>Lotse rechnet vom Termin zurück: Wegzeit plus dein Puffer ergibt die Losgehzeit. Fällt ein Dienst aus, sagt die App das offen.</p></article>
+      <article class="scene" data-image="schule.webp" data-caption="03 / RAUM FINDEN" data-alt="Lotse zeigt Raum 152 im Etagenplan der Schule"><p class="eyebrow">03 / ANKOMMEN</p><h2>Bis zur richtigen Tür.</h2><p>In unserer Schule zeigt der Prototyp den Raum im Etagenplan. Probiere in der Suche „Raum 152“.</p></article>
     </div>
   </div>
 </section>
-<section class="principles wrap reveal">
-  <h2>Was Lotse heute kann.</h2>
-  <div class="tiles">
-    <article><h3>Vorbereitung</h3><p>Eigene Notizen und kurze Hinweise passend zur Terminart. Medizinische Anweisungen kommen von der Praxis.</p></article>
-    <article><h3>Termine bleiben im Browser</h3><p>Ohne Konto. Für Routen sind externe Kartendienste beteiligt. Eine Kalenderdatei lässt sich bewusst exportieren.</p></article>
-    <article><h3>KI auf dem Gerät</h3><p>Optionales Sprachmodell für die Suche auf geeigneten Geräten. Der Kalender und seine Hinweise funktionieren auch ohne Modell.</p></article>
+<section id="mehr" class="mehr wrap reveal">
+  <p class="eyebrow">MEHR IM PROTOTYP</p>
+  <h2>Was Lotse noch kann.</h2>
+  <div class="karten">
+    <article><img src="bilder/anliegen.jpg" alt="Suche „Zahn abgebrochen“ zeigt Zahnarztpraxen in Wetzlar" loading="lazy" width="1440" height="1080"><h3>Sprich normal.</h3><p>„Zahn abgebrochen“ → Zahnarztpraxen in der Nähe. Lotse ordnet nur die Fachrichtung zu und stellt keine Diagnose.</p></article>
+    <article><img src="bilder/suche.jpg" alt="Suche nach geöffneten Pizzerien nahe Römer in Frankfurt" loading="lazy" width="1440" height="1080"><h3>Kluge Suche.</h3><p>„Pizza nahe Römer in Frankfurt jetzt offen“ → nur Orte, die gerade geöffnet sind.</p></article>
+    <article><img src="bilder/treffpunkt.jpg" alt="Treffpunkt für mehrere Personen auf der Karte" loading="lazy" width="1440" height="1080"><h3>Treffpunkt.</h3><p>Zwei bis vier Personen, verschiedene Startorte: Lotse schlägt Orte vor, die für alle fair erreichbar sind.</p></article>
+    <article><img src="bilder/schule3d.jpg" alt="Unsere Schule in 3D mit echten Dachformen" loading="lazy" width="1440" height="1080"><h3>Schule in 3D.</h3><p>Drei Etagen, Raumsuche und das Gebäude in 3D – eingepasst auf das amtliche Gebäudemodell (LoD2, © HVBG, bearbeitet).</p></article>
+  </div>
+  <p class="sicherheit"><b>Sicherheit zuerst:</b> Bei Notfall-Begriffen zeigt Lotse sofort 112 bzw. 116 117 statt einer Praxisliste.</p>
+</section>
+<section id="technik" class="technik reveal">
+  <div class="wrap">
+    <p class="eyebrow">TECHNIK</p>
+    <h2>So ist Lotse gebaut.</h2>
+    <ol class="fluss" aria-label="Datenfluss">
+      <li><b>Eingabe</b><span>Termin, Suche oder Raum</span></li>
+      <li><b>Regeln im Browser</b><span>Sicherheitsfilter, Fachrichtung, Terminart</span></li>
+      <li><b>Öffentliche Dienste</b><span>Karte, Adressen, Wege, Bus &amp; Bahn</span></li>
+      <li><b>Losgehzeit</b><span>Wegzeit + Puffer</span></li>
+      <li><b>Nur im Browser</b><span>Termine ohne Konto, Export als .ics</span></li>
+    </ol>
+    <div class="chips"><span>React 19</span><span>TypeScript</span><span>Vite</span><span>MapLibre GL</span><span>PWA</span><span>OpenStreetMap</span><span>KI optional auf dem Gerät (WebLLM)</span><span>121 automatische Tests</span></div>
   </div>
 </section>
-<section id="app-zugang" class="launch wrap reveal"><div><p class="eyebrow">JETZT TESTEN</p><h2>Mach deinen ersten Termin.</h2><p>Im Browser öffnen. Auf einem unterstützten Gerät lässt sich Lotse auch zum Startbildschirm hinzufügen.</p></div><div class="actions"><a class="button primary" href="app/?view=termine">App öffnen ↗</a><a class="button secondary" href="app/?view=termine&amp;install=1">Installation anzeigen</a></div></section>
+<section class="principles wrap reveal">
+  <h2>Ehrlich gebaut.</h2>
+  <div class="tiles">
+    <article><h3>Echte Daten</h3><p>Orte und Wege aus OpenStreetMap und öffentlichen Diensten. Fehlt etwas, zeigt Lotse das offen.</p></article>
+    <article><h3>Termine bleiben im Browser</h3><p>Kein Konto, keine Cookies, kein Tracking. „Alle meine Daten löschen“ entfernt alles.</p></article>
+    <article><h3>Grenzen des Prototyps</h3><p>Lotse bucht keine Termine. Erinnerungen laufen, solange die App offen ist; dauerhaft über die .ics-Datei.</p></article>
+  </div>
+</section>
+<section id="app-zugang" class="launch wrap reveal">
+  <div><p class="eyebrow">JETZT SELBST TESTEN</p><h2>Probier es aus.</h2><p id="netz-text">Im Browser öffnen. Probier: „Termin morgen 10 Uhr Hausarzt“, „Zahn abgebrochen“ oder „Raum 152“.</p>
+  <div class="actions"><a class="button primary" href="app/?view=termine">Prototyp öffnen ↗</a><a class="button secondary" href="app/?view=termine&amp;install=1">Installation anzeigen</a></div></div>
+  <figure id="qr" class="qr" hidden><div id="qr-bild"></div><figcaption><b>Mit dem Handy scannen</b><span id="qr-link"></span><small>Gleiches WLAN nötig. Erfundene Daten verwenden.</small></figcaption></figure>
+</section>
+<section id="material" class="material wrap reveal">
+  <div><p class="eyebrow">ZUM MITNEHMEN</p><h2>Handout &amp; Quellen.</h2><p>Eine Seite zum Projekt zum Drucken oder als PDF – und alle Daten, Dienste und Lizenzen, die Lotse nutzt.</p></div>
+  <div class="material-knoepfe">
+    <a class="material-karte" href="handout.html" target="_blank" rel="noopener"><b>Handout öffnen</b><span>Eine Seite · druckbar</span></a>
+    <a class="material-karte" href="quellen.html" target="_blank" rel="noopener"><b>Quellen &amp; Lizenzen</b><span>Daten, Dienste, Bibliotheken</span></a>
+  </div>
+</section>
 <section id="feedback" class="feedback wrap reveal">
-  <div><p class="eyebrow">FEEDBACK ZUR VORFÜHRUNG</p><h2>Würdest du Lotse nutzen?</h2><p id="feedback-info">Die Antwort bleibt in dieser Seite, bis du sie herunterlädst. Gib sie bei Bedarf selbst an das Projektteam weiter. Keine Namen oder Gesundheitsdaten eintragen.</p></div>
+  <div><p class="eyebrow">FEEDBACK ZUR VORFÜHRUNG</p><h2>Würdest du Lotse nutzen?</h2><p id="feedback-info">Die Antwort bleibt in dieser Seite, bis du sie herunterlädst. Keine Namen oder Gesundheitsdaten eintragen.</p>
+    <div id="ergebnis" class="ergebnis" hidden aria-live="polite"><p class="eyebrow">ERGEBNIS BISHER</p><div class="ergebnis-kopf"><strong id="ergebnis-mittel">–</strong><span id="ergebnis-anzahl">noch keine Antworten</span></div><div id="ergebnis-balken" class="balken"></div></div>
+  </div>
   <form id="survey">
-    <fieldset><legend>Wie hilfreich ist die Terminplanung? (1–5)</legend><div class="rating">
+    <fieldset><legend>Wie gut gefällt dir Lotse? (1–5)</legend><div class="rating">
       <label><input type="radio" name="note" value="1" required><span>1</span></label><label><input type="radio" name="note" value="2"><span>2</span></label><label><input type="radio" name="note" value="3"><span>3</span></label><label><input type="radio" name="note" value="4"><span>4</span></label><label><input type="radio" name="note" value="5"><span>5</span></label>
-    </div><div class="rating-scale"><span>Kaum hilfreich</span><span>Sehr hilfreich</span></div></fieldset>
-    <label for="feedback-text">Was fehlt dir? (freiwillig)</label><textarea id="feedback-text" maxlength="400" rows="3"></textarea>
-    <button id="feedback-submit" class="button secondary" type="submit">Antwort herunterladen ↓</button><p id="feedback-status" role="status"></p>
+    </div><div class="rating-scale"><span>Gar nicht</span><span>Sehr gut</span></div></fieldset>
+    <label for="feedback-text">Kommentar: Was gefällt dir, was fehlt? (freiwillig)</label><textarea id="feedback-text" maxlength="400" rows="3"></textarea>
+    <button id="feedback-submit" class="button primary" type="submit">Antwort herunterladen ↓</button><p id="feedback-status" role="status"></p>
   </form>
 </section>
 </main>
-<footer class="wrap footer"><div><a class="brand" href="#start"><img src="favicon.png" alt="">Lotse</a><p>Schulprojekt, Werner-von-Siemens-Schule Wetzlar, 2026/27.</p><p>Kartenbilder: <a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende</a>.</p></div><a href="app/?view=termine">Zum Prototyp ↗</a></footer>
+<footer class="wrap footer"><div><a class="brand" href="#start"><img src="favicon.png" alt="">Lotse</a><p>Schulprojekt (Prototyp), Werner-von-Siemens-Schule Wetzlar, Bildungsgang ITA, 2026/27.</p><p>Kartenbilder: <a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende</a> · Gebäudemodell © HVBG, bearbeitet · <a href="quellen.html">alle Quellen</a>.</p></div><a href="app/?view=termine">Zum Prototyp ↗</a></footer>
 </body>
 </html>

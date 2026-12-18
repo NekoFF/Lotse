@@ -1,4 +1,6 @@
-"""Zählt eingegangene Bewertungen, ohne ihre Kommentare auszugeben."""
+"""Zählt eingegangene Bewertungen. Kommentare nur mit --kommentare (nicht am Beamer zeigen)."""
+
+import sys
 
 import json
 from collections import Counter
@@ -15,3 +17,8 @@ if zeilen:
 for note in range(1, 6):
     print(f"{note}: {werte[note]}")
 print(f"Mit Kommentar: {sum(bool(eintrag['kommentar']) for eintrag in zeilen)}")
+if "--kommentare" in sys.argv:
+    print("\nKommentare:")
+    for eintrag in zeilen:
+        if eintrag["kommentar"]:
+            print(f"- ({eintrag['note']}) {eintrag['kommentar']}")

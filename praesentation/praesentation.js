@@ -15,7 +15,7 @@ function updateStory() {
   if (next === current) return;
   current = next;
   const { image: file, alt, caption: title } = scenes[next].dataset;
-  image.src = `bilder/${file}.webp`;
+  image.src = `bilder/${file}`;
   image.alt = alt;
   caption.textContent = title;
   progress.forEach((bar, index) => bar.classList.toggle("on", index === next));
@@ -47,7 +47,9 @@ fetch("feedback-status").then((response) => response.ok && response.json()).then
   if (!daten?.aktiv) return;
   feedbackAktiv = true;
   submit.textContent = "Feedback abgeben";
-  document.querySelector("#feedback-info").textContent = "Freiwillig. Bewertung und Kommentar werden für die Auswertung auf dem Vorführrechner gespeichert. Keine Namen oder Gesundheitsdaten eintragen.";
+  ergebnisLaden();
+  setInterval(ergebnisLaden, 4000);
+  document.querySelector("#feedback-info").textContent = "Freiwillig. Bewertung und Kommentar werden nur auf dem Vorführrechner gespeichert (ohne IP-Adresse); hier erscheinen nur die Gesamtzahlen. Keine Namen oder Gesundheitsdaten eintragen.";
 }).catch(() => { /* Auf dem statischen Server bleibt der Download verfügbar. */ });
 
 form.addEventListener("submit", async (event) => {
@@ -65,6 +67,7 @@ form.addEventListener("submit", async (event) => {
       if (!response.ok) throw new Error("Feedback nicht gespeichert");
       form.reset();
       status.textContent = "Danke, deine Antwort wurde gespeichert.";
+      ergebnisLaden();
     } catch {
       status.textContent = "Die Antwort konnte nicht gespeichert werden. Versuch es erneut.";
     } finally { submit.disabled = false; }
@@ -78,3 +81,31 @@ form.addEventListener("submit", async (event) => {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   status.textContent = "Antwort zum Download bereitgestellt.";
 });
+
+// Ergebnis der Umfrage: nur Anzahl, Mittelwert und Verteilung (keine Kommentare am Beamer)
+function ergebnisLaden() {
+  fetch("feedback-ergebnis", { cache: "no-store" }).then((r) => r.ok && r.json()).then((e) => {
+    if (!e?.aktiv) return;
+    document.querySelector("#ergebnis").hidden = false;
+    document.querySelector("#ergebnis-mittel").textContent = e.mittel == null ? "–" : `${e.mittel.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / 5`;
+    document.querySelector("#ergebnis-anzahl").textContent = e.anzahl === 1 ? "1 Antwort" : e.anzahl ? `${e.anzahl} Antworten` : "noch keine Antworten";
+    const max = Math.max(1, ...e.verteilung);
+    document.querySelector("#ergebnis-balken").replaceChildren(...e.verteilung.map((n, i) => {
+      const zeile = document.createElement("div");
+      zeile.className = "balken-zeile";
+      const name = document.createElement("span"); name.textContent = String(i + 1);
+      const bahn = document.createElement("i"); bahn.style.setProperty("--anteil", `${(n / max) * 100}%`);
+      const zahl = document.createElement("span"); zahl.textContent = String(n);
+      zeile.append(name, bahn, zahl);
+      return zeile;
+    }));
+  }).catch(() => { /* statischer Server: kein Ergebnis */ });
+}
+
+// Handy-Zugang: QR-Code nur, wenn der Starter mit --lan läuft
+fetch("netz", { cache: "no-store" }).then((r) => r.ok && r.json()).then((d) => {
+  if (!d?.url || !window.lotseQr) return;
+  document.querySelector("#qr-bild").innerHTML = window.lotseQr(d.url);
+  document.querySelector("#qr-link").textContent = d.url.replace(/^http:\/\//, "");
+  document.querySelector("#qr").hidden = false;
+}).catch(() => { /* ohne Server kein QR-Code */ });
